@@ -31,7 +31,7 @@ export default function Contact() {
       />
       <div className="relative mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:py-28">
         <p className="timecode text-xs font-medium text-gold">
-          06:20 — MULAI PROJECT
+          06:30 — MULAI PROJECT
         </p>
         <h2 className="mt-4 max-w-xl font-display text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
           Ada footage yang nunggu buat di-cut?

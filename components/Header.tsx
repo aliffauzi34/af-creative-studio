@@ -4,6 +4,7 @@ import { CONTACT_EMAIL } from "@/lib/data";
 const links = [
   { href: "#layanan", label: "Layanan" },
   { href: "#portofolio-shorts", label: "Portofolio" },
+  { href: "#harga", label: "Harga" },
   { href: "#proses", label: "Proses" },
 ];
 

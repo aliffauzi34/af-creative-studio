@@ -5,29 +5,31 @@ export default function Process() {
     <section id="proses" className="border-b border-line">
       <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:py-24">
         <p className="timecode text-xs font-medium text-gold">
-          05:30 — CARA KERJA
+          05:45 — ALUR KERJA
         </p>
         <h2 className="mt-4 max-w-lg font-display text-3xl font-extrabold tracking-tight text-navy sm:text-4xl">
-          Proses kerja sama, dari brief sampai final.
+          Dari pesan paket sampai file final dikirim.
         </h2>
 
-        <ol className="mt-12 grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="mt-12 max-w-2xl">
           {process.map((p, i) => (
-            <li key={p.step} className="relative pl-0">
-              <div className="flex items-baseline gap-3">
-                <span className="font-display text-3xl font-extrabold text-line">
+            <li key={p.step} className="flex gap-5">
+              <div className="flex flex-col items-center">
+                <span className="timecode flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-navy text-[12px] font-medium text-gold">
                   {p.step}
                 </span>
                 {i < process.length - 1 && (
-                  <span className="hidden h-px flex-1 bg-line lg:block" />
+                  <span className="my-1 w-px flex-1 bg-line" />
                 )}
               </div>
-              <h3 className="mt-3 font-display text-lg font-bold text-navy">
-                {p.title}
-              </h3>
-              <p className="mt-2 text-[14px] leading-relaxed text-gray">
-                {p.desc}
-              </p>
+              <div className={i < process.length - 1 ? "pb-9" : ""}>
+                <h3 className="pt-1.5 font-display text-lg font-bold text-navy">
+                  {p.title}
+                </h3>
+                <p className="mt-2 text-[14px] leading-relaxed text-gray">
+                  {p.desc}
+                </p>
+              </div>
             </li>
           ))}
         </ol>

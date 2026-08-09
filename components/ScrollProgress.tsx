@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-const TOTAL_SECONDS = 345; // 05:45 — durasi "timeline" halaman ini
+const TOTAL_SECONDS = 400; // 06:40 — durasi "timeline" halaman ini
 
 function formatTime(totalSeconds: number) {
   const m = Math.floor(totalSeconds / 60);
