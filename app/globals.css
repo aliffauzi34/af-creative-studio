@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+:root {
+  --navy: #15203f;
+  --navy-ink: #0b1226;
+  --paper: #ffffff;
+  --mist: #f4f5fa;
+  --gold: #ffb100;
+  --gray: #62698a;
+  --line: #e3e5ee;
+}
+
+@theme inline {
+  --color-navy: var(--navy);
+  --color-navy-ink: var(--navy-ink);
+  --color-paper: var(--paper);
+  --color-mist: var(--mist);
+  --color-gold: var(--gold);
+  --color-gray: var(--gray);
+  --color-line: var(--line);
+
+  --font-display: var(--font-archivo);
+  --font-body: var(--font-inter);
+  --font-mono: var(--font-mono-editor);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--paper);
+  color: var(--navy);
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+::selection {
+  background: var(--gold);
+  color: var(--navy-ink);
+}
+
+.timecode {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  letter-spacing: 0.08em;
+}
+
+.cut-divider {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), 0 100%);
+}
+
+.cut-divider-up {
+  clip-path: polygon(0 14px, 100% 0, 100% 100%, 0 100%);
+}
+
+.focus-ring {
+  outline: none;
+}
+.focus-ring:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
