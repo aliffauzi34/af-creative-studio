@@ -31,7 +31,7 @@ export default function Header() {
             <a
               key={l.href}
               href={l.href}
-              className="focus-ring rounded text-[13.5px] font-medium text-navy/70 transition hover:text-navy"
+              className="focus-ring link-underline rounded text-[13.5px] font-medium text-navy/70 transition hover:text-navy"
             >
               {l.label}
             </a>

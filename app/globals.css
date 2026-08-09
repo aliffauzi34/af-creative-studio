@@ -71,3 +71,55 @@ body {
   outline: 2px solid var(--gold);
   outline-offset: 3px;
 }
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.04) rotate(1.5deg);
+  }
+}
+.watermark-float {
+  animation: breathe 10s ease-in-out infinite;
+}
+
+@keyframes playhead-pop {
+  0% {
+    transform: translate(50%, -50%) scale(0.6);
+  }
+  100% {
+    transform: translate(50%, -50%) scale(1);
+  }
+}
+.playhead-dot {
+  animation: playhead-pop 0.4s ease-out;
+}
+
+.card-lift {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+.card-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px -18px rgba(21, 32, 63, 0.28);
+}
+
+.link-underline {
+  position: relative;
+}
+.link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  height: 1.5px;
+  width: 100%;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+}
+.link-underline:hover::after {
+  transform: scaleX(1);
+}

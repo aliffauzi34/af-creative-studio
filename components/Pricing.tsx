@@ -1,25 +1,28 @@
 import { CONTACT_EMAIL, pricing } from "@/lib/data";
+import Reveal from "@/components/Reveal";
 
 export default function Pricing() {
   return (
     <section id="harga" className="border-b border-line bg-mist">
       <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:py-24">
-        <p className="timecode text-xs font-medium text-gold">
-          05:00 — HARGA
-        </p>
-        <h2 className="mt-4 max-w-lg font-display text-3xl font-extrabold tracking-tight text-navy sm:text-4xl">
-          Pricing yang jelas, dari awal.
-        </h2>
-        <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-gray">
-          Tarif dihitung per menit durasi hasil akhir — berlaku sama buat
-          konten Shorts maupun Long-form (minimum 1 menit).
-        </p>
+        <Reveal>
+          <p className="timecode text-xs font-medium text-gold">
+            05:00 — HARGA
+          </p>
+          <h2 className="mt-4 max-w-lg font-display text-3xl font-extrabold tracking-tight text-navy sm:text-4xl">
+            Pricing yang jelas, dari awal.
+          </h2>
+          <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-gray">
+            Tarif dihitung per menit durasi hasil akhir — berlaku sama buat
+            konten Shorts maupun Long-form (minimum 1 menit).
+          </p>
+        </Reveal>
 
         <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {pricing.map((p) => (
+          {pricing.map((p, i) => (
+            <Reveal key={p.tag} delay={i * 110} className="h-full">
             <div
-              key={p.tag}
-              className={`relative flex flex-col rounded-sm border p-7 sm:p-8 ${
+              className={`card-lift relative flex h-full flex-col rounded-sm border p-7 sm:p-8 ${
                 p.highlight
                   ? "border-navy bg-navy text-paper shadow-[0_8px_30px_-12px_rgba(21,32,63,0.4)] lg:-translate-y-2"
                   : "border-line bg-paper text-navy"
@@ -100,6 +103,7 @@ export default function Pricing() {
                 Pilih {p.name}
               </a>
             </div>
+            </Reveal>
           ))}
         </div>
 
