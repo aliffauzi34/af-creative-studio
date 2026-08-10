@@ -125,4 +125,7 @@ export const process = [
 
 
 export const CONTACT_EMAIL = "contact@afcreative.my.id";
+export const CONTACT_WHATSAPP = "6285607945483";
+export const CONTACT_WHATSAPP_DISPLAY = "0856-0794-5483";
+export const LOCATION = "Magetan, Jawa Timur, Indonesia";
 export const SITE_URL = "https://afcreative.my.id";
