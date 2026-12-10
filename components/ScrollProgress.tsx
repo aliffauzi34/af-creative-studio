@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-const TOTAL_SECONDS = 400; // 06:40 — durasi "timeline" halaman ini
+const TOTAL_SECONDS = 240; // 04:00 editorial timecode track
 
 function formatTime(totalSeconds: number) {
   const m = Math.floor(totalSeconds / 60);
@@ -33,16 +33,19 @@ export default function ScrollProgress() {
   const total = formatTime(TOTAL_SECONDS);
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-50 pointer-events-none">
-      <div className="h-[3px] w-full bg-line/70 relative">
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed left-0 right-0 top-0 z-50"
+    >
+      <div className="relative h-[3px] w-full bg-border/80">
         <div
-          className="h-full bg-gold relative transition-[width] duration-150 ease-out"
+          className="relative h-full bg-accent transition-[width] duration-150 ease-out"
           style={{ width: `${progress * 100}%` }}
         >
-          <span className="playhead-dot absolute right-0 top-1/2 h-2.5 w-2.5 -translate-y-1/2 translate-x-1/2 rounded-full bg-gold shadow-[0_0_0_3px_rgba(255,255,255,0.9)]" />
+          <span className="absolute right-0 top-1/2 h-2 w-2 -translate-y-1/2 translate-x-1/2 rounded-full bg-accent ring-2 ring-background" />
         </div>
       </div>
-      <div className="hidden sm:block absolute top-2 right-4 timecode text-[11px] text-navy/60 bg-paper/80 backdrop-blur px-1.5 py-0.5 rounded">
+      <div className="timecode absolute right-4 top-2 hidden rounded bg-background/85 px-1.5 py-0.5 text-[10px] text-foreground/60 backdrop-blur sm:block">
         {current} / {total}
       </div>
     </div>

@@ -1,0 +1,285 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  ADMIN
+  EDITOR
+}
+
+enum NavLocation {
+  HEADER
+  FOOTER
+}
+
+enum ReleaseType {
+  SINGLE
+  EP
+  ALBUM
+}
+
+enum SubmissionStatus {
+  PENDING
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  RELEASED
+}
+
+model AdminUser {
+  id            String                    @id @default(cuid())
+  email         String                    @unique
+  name          String
+  passwordHash  String
+  role          AdminRole                 @default(ADMIN)
+  isActive      Boolean                   @default(true)
+  lastLoginAt   DateTime?
+  createdAt     DateTime                  @default(now())
+  updatedAt     DateTime                  @updatedAt
+  sessions      AdminSession[]
+  notes         SubmissionNote[]
+  statusChanges SubmissionStatusHistory[]
+}
+
+model AdminSession {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  userAgent String?
+  ipAddress String?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model WebsiteSettings {
+  id                    String   @id @default("default")
+  siteName              String   @default("AF Creative Studio")
+  tagline               String   @default("Independent Music. Creative Vision.")
+  description           String   @db.Text @default("AF Creative Studio is an independent record label focused on music releases, independent artists, music distribution opportunities, and creative development within the music industry.")
+  primaryLogoUrl        String   @default("/logo.png")
+  darkLogoUrl           String   @default("/logo.png")
+  lightLogoUrl          String   @default("/logo-light.png")
+  faviconUrl            String   @default("/favicon.ico")
+  ogImageUrl            String   @default("")
+  heroLabel             String   @default("00:00 — AF CREATIVE STUDIO")
+  heroTitle             String   @default("Independent Music.\nCreative Vision.")
+  heroDescription       String   @db.Text @default("An independent record label and music distribution platform working with artists to bring their music to the world.")
+  heroArtworkUrl        String   @default("")
+  heroPrimaryCtaLabel   String   @default("Explore Music")
+  heroPrimaryCtaHref    String   @default("/music")
+  heroSecondaryCtaLabel String   @default("Submit Your Music")
+  heroSecondaryCtaHref  String   @default("/submit")
+  primaryColor          String   @default("#172444")
+  accentColor           String   @default("#E8B93F")
+  backgroundColor       String   @default("#FFFFFF")
+  contactEmail          String   @default("contact@afcreative.my.id")
+  businessPhone         String   @default("")
+  location              String   @default("")
+  instagramUrl          String   @default("")
+  youtubeUrl            String   @default("")
+  tiktokUrl             String   @default("")
+  spotifyUrl            String   @default("")
+  otherSocialLinks      Json     @default("[]")
+  footerDescription     String   @db.Text @default("Independent record label & music distribution focused on thoughtful releases, artist development, and creative direction.")
+  footerCopyright       String   @default("© {year} AF Creative Studio. All rights reserved.")
+  footerLinks           Json     @default("[]")
+  seoTitle              String   @default("AF Creative Studio — Independent Record Label & Music Distribution")
+  seoDescription        String   @db.Text @default("AF Creative Studio is an independent record label focused on music releases, independent artists, music distribution opportunities, and creative development within the music industry.")
+  seoKeywords           String   @default("AF Creative Studio, independent record label, music distribution, independent artists, submit music")
+  canonicalBaseUrl      String   @default("https://www.afcreative.my.id")
+  updatedAt             DateTime @updatedAt
+}
+
+model PageContent {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  title           String
+  metaTitle       String   @default("")
+  metaDescription String   @db.Text @default("")
+  ogImageUrl      String   @default("")
+  sections        Json     @default("{}")
+  updatedAt       DateTime @updatedAt
+}
+
+model NavigationItem {
+  id           String      @id @default(cuid())
+  label        String
+  href         String
+  location     NavLocation @default(HEADER)
+  order        Int         @default(0)
+  isVisible    Boolean     @default(true)
+  isPrimaryCta Boolean     @default(false)
+  openInNewTab Boolean     @default(false)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([location, order])
+}
+
+model Artist {
+  id            String          @id @default(cuid())
+  name          String
+  slug          String          @unique
+  biography     String          @db.Text @default("")
+  photoUrl      String          @default("")
+  genre         String          @default("")
+  country       String          @default("")
+  spotifyUrl    String          @default("")
+  appleMusicUrl String          @default("")
+  youtubeUrl    String          @default("")
+  instagramUrl  String          @default("")
+  tiktokUrl     String          @default("")
+  otherLinks    Json            @default("[]")
+  featured      Boolean         @default(false)
+  published     Boolean         @default(false)
+  sortOrder     Int             @default(0)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  releases      Release[]
+  appearances   ReleaseArtist[]
+
+  @@index([published, featured, sortOrder])
+}
+
+model Release {
+  id                  String          @id @default(cuid())
+  title               String
+  slug                String          @unique
+  artistId            String
+  artist              Artist          @relation(fields: [artistId], references: [id], onDelete: Restrict)
+  releaseType         ReleaseType     @default(SINGLE)
+  releaseDate         DateTime
+  genre               String          @default("")
+  description         String          @db.Text @default("")
+  coverArtworkUrl     String          @default("")
+  catalogNumber       String          @default("")
+  songwriterCredits   String          @db.Text @default("")
+  producerCredits     String          @db.Text @default("")
+  spotifyUrl          String          @default("")
+  appleMusicUrl       String          @default("")
+  youtubeUrl          String          @default("")
+  otherStreamingLinks Json            @default("[]")
+  tracklist           Json            @default("[]")
+  featured            Boolean         @default(false)
+  published           Boolean         @default(false)
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  collaborators       ReleaseArtist[]
+
+  @@index([published, releaseDate])
+  @@index([artistId])
+}
+
+model ReleaseArtist {
+  releaseId String
+  artistId  String
+  role      String  @default("Featured")
+  release   Release @relation(fields: [releaseId], references: [id], onDelete: Cascade)
+  artist    Artist  @relation(fields: [artistId], references: [id], onDelete: Cascade)
+
+  @@id([releaseId, artistId])
+  @@index([artistId])
+}
+
+model MusicSubmission {
+  id                      String                    @id @default(cuid())
+  referenceCode           String                    @unique
+  artistName              String
+  legalName               String                    @default("")
+  email                   String
+  country                 String
+  phone                   String                    @default("")
+  socialLinks             String                    @db.Text @default("")
+  songTitle               String
+  releaseType             ReleaseType               @default(SINGLE)
+  genre                   String
+  language                String
+  preferredReleaseDate    DateTime?
+  songwriterInfo          String                    @db.Text
+  producerInfo            String                    @db.Text
+  copyrightOwnership      String                    @db.Text
+  previouslyReleased      Boolean                   @default(false)
+  existingStreamingLinks  String                    @db.Text @default("")
+  audioStorageKey         String
+  audioFileName           String
+  audioFileSize           Int
+  audioMimeType           String
+  audioResourceType       String                    @default("video")
+  audioStorageProvider    String                    @default("cloudinary")
+  artworkStorageKey       String
+  artworkFileName         String
+  artworkFileSize         Int
+  artworkMimeType         String
+  artworkResourceType     String                    @default("image")
+  artworkStorageProvider  String                    @default("cloudinary")
+  documentStorageKey      String?
+  documentFileName        String?
+  documentFileSize        Int?
+  documentMimeType        String?
+  documentResourceType    String?
+  documentStorageProvider String?
+  rightsConfirmed         Boolean
+  privacyAccepted         Boolean
+  status                  SubmissionStatus          @default(PENDING)
+  createdAt               DateTime                  @default(now())
+  updatedAt               DateTime                  @updatedAt
+  notes                   SubmissionNote[]
+  history                 SubmissionStatusHistory[]
+
+  @@index([status, createdAt])
+  @@index([email])
+}
+
+model SubmissionNote {
+  id           String          @id @default(cuid())
+  submissionId String
+  submission   MusicSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  authorId     String?
+  author       AdminUser?      @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorName   String
+  content      String          @db.Text
+  createdAt    DateTime        @default(now())
+
+  @@index([submissionId, createdAt])
+}
+
+model SubmissionStatusHistory {
+  id            String            @id @default(cuid())
+  submissionId  String
+  submission    MusicSubmission   @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  fromStatus    SubmissionStatus?
+  toStatus      SubmissionStatus
+  changedById   String?
+  changedBy     AdminUser?        @relation(fields: [changedById], references: [id], onDelete: SetNull)
+  changedByName String
+  comment       String            @db.Text @default("")
+  createdAt     DateTime          @default(now())
+
+  @@index([submissionId, createdAt])
+}
+
+model ContactMessage {
+  id            String   @id @default(cuid())
+  name          String
+  email         String
+  subject       String
+  category      String   @default("General")
+  message       String   @db.Text
+  isRead        Boolean  @default(false)
+  isArchived    Boolean  @default(false)
+  internalNotes String   @db.Text @default("")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([isRead, isArchived, createdAt])
+}

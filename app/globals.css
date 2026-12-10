@@ -1,23 +1,34 @@
 @import "tailwindcss";
 
 :root {
-  --navy: #15203f;
-  --navy-ink: #0b1226;
-  --paper: #ffffff;
-  --mist: #f4f5fa;
-  --gold: #ffb100;
-  --gray: #62698a;
-  --line: #e3e5ee;
+  --background: #ffffff;
+  --foreground: #14203f;
+  --primary: #172444;
+  --primary-ink: #0b1226;
+  --accent: #e8b93f;
+  --muted: #f5f6f8;
+  --border: #e5e7eb;
+  --secondary-text: #667085;
 }
 
 @theme inline {
-  --color-navy: var(--navy);
-  --color-navy-ink: var(--navy-ink);
-  --color-paper: var(--paper);
-  --color-mist: var(--mist);
-  --color-gold: var(--gold);
-  --color-gray: var(--gray);
-  --color-line: var(--line);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-accent: var(--accent);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-secondary: var(--secondary-text);
+
+  /* Semantic compatibility aliases preserving original AF Creative Studio tokens */
+  --color-navy: var(--primary);
+  --color-navy-ink: var(--primary-ink);
+  --color-paper: var(--background);
+  --color-mist: var(--muted);
+  --color-gold: var(--accent);
+  --color-gray: var(--secondary-text);
+  --color-line: var(--border);
 
   --font-display: var(--font-archivo);
   --font-body: var(--font-inter);
@@ -29,8 +40,8 @@ html {
 }
 
 body {
-  background: var(--paper);
-  color: var(--navy);
+  background: var(--background);
+  color: var(--foreground);
   font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -38,7 +49,9 @@ body {
   html {
     scroll-behavior: auto;
   }
-  * {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -47,8 +60,8 @@ body {
 }
 
 ::selection {
-  background: var(--gold);
-  color: var(--navy-ink);
+  background: var(--accent);
+  color: var(--primary-ink);
 }
 
 .timecode {
@@ -56,53 +69,12 @@ body {
   letter-spacing: 0.08em;
 }
 
-.cut-divider {
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), 0 100%);
-}
-
-.cut-divider-up {
-  clip-path: polygon(0 14px, 100% 0, 100% 100%, 0 100%);
-}
-
 .focus-ring {
   outline: none;
 }
 .focus-ring:focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
-}
-
-@keyframes breathe {
-  0%,
-  100% {
-    transform: scale(1) rotate(0deg);
-  }
-  50% {
-    transform: scale(1.04) rotate(1.5deg);
-  }
-}
-.watermark-float {
-  animation: breathe 10s ease-in-out infinite;
-}
-
-@keyframes playhead-pop {
-  0% {
-    transform: translate(50%, -50%) scale(0.6);
-  }
-  100% {
-    transform: translate(50%, -50%) scale(1);
-  }
-}
-.playhead-dot {
-  animation: playhead-pop 0.4s ease-out;
-}
-
-.card-lift {
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
-}
-.card-lift:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 16px 32px -18px rgba(21, 32, 63, 0.28);
 }
 
 .link-underline {
@@ -115,11 +87,20 @@ body {
   bottom: -3px;
   height: 1.5px;
   width: 100%;
-  background: var(--gold);
+  background: var(--accent);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 0.3s ease;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.link-underline:hover::after {
+.link-underline:hover::after,
+.link-underline[data-active="true"]::after {
   transform: scaleX(1);
+}
+
+.editorial-lift {
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease;
+}
+.editorial-lift:hover {
+  transform: translateY(-2px);
 }

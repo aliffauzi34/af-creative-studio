@@ -1,61 +1,90 @@
-# AF Creative Studio — Portfolio Website
+# AF Creative Studio — Independent Record Label & Music Distribution
 
-Website portofolio one-page untuk jasa video editing, dibangun dengan
-Next.js 16 (App Router) + Tailwind CSS v4.
+Production website, public music catalog, private music submission portal, and full Admin CMS for **AF Creative Studio** (`https://www.afcreative.my.id/`).
 
-## Menjalankan secara lokal
+Built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS v4**, **PostgreSQL**, **Prisma ORM**, and **Cloudinary** (with private signed access for submitted audio masters and documents).
+
+---
+
+## Core Features
+
+### Public Website
+- **Home (`/`)**: Editorial hero, latest published releases, artists roster, music distribution overview, label story, and final CTA—all managed through the CMS.
+- **Music Catalog (`/music` & `/music/[slug]`)**: Filterable by format (Single / EP / Album), genre, artist, release year, and keyword search. Individual release pages include tracklists, credits, streaming links, and Open Graph / `MusicAlbum` JSON-LD metadata.
+- **Artists (`/artists` & `/artists/[slug]`)**: Published artist profiles with biographies, streaming/social links, and linked discographies.
+- **Music Distribution (`/distribution`)**: Clear 5-stage workflow and editable collaboration terms without exaggerated claims.
+- **Submit Your Music (`/submit`)**: Validated artist & release form with client-to-cloud signed direct uploads, real upload progress bars, private storage (`type: "private"`), rights/privacy consent, database persistence, and unique reference code generation.
+- **About (`/about`)**, **Contact (`/contact`)**, and **Privacy (`/privacy`)**: CMS-driven content and database-backed contact inquiry form.
+- **SEO**: Dynamic page metadata, `sitemap.xml`, `robots.txt`, canonical URLs, and dynamic favicon/Open Graph asset support.
+
+### Admin Dashboard (`/admin`)
+- **Authentication & RBAC (`/admin/login`, `/admin/setup`)**: `scrypt` password hashing with `timingSafeEqual`, HTTP-only HMAC-signed cookies backed by PostgreSQL `AdminSession` records, CSRF origin checks, rate limiting, and `SUPER_ADMIN` / `ADMIN` / `EDITOR` roles. Public registration is disabled.
+- **Dashboard (`/admin`)**: Real-time PostgreSQL metrics and recent submissions queue.
+- **Website Settings (`/admin/settings`)**: Update brand details, upload/replace Primary Logo, Dark Logo, Light Logo, Favicon, and Open Graph image, customize theme hex colors, contact details, social channels, and footer links.
+- **Homepage Editor (`/admin/homepage`)** & **Pages Editor (`/admin/pages`)**: Edit headings, copy, images, CTAs, and section visibility across all public pages.
+- **Music Releases (`/admin/releases`)** & **Artists (`/admin/artists`)**: Full CRUD with publish/unpublish and feature toggles, collaborators, tracklists, and artwork uploads.
+- **Music Submissions (`/admin/submissions`)**: Search and status filtering (`PENDING`, `UNDER_REVIEW`, `APPROVED`, `REJECTED`, `RELEASED`), built-in authenticated HTML5 audio player, private artwork preview, signed original file downloads, status history log, and private internal notes.
+- **Contact Messages (`/admin/messages`)**, **Navigation Settings (`/admin/navigation`)**, **SEO Settings (`/admin/seo`)**, and **Admin Users (`/admin/users`)**.
+
+---
+
+## Environment Variables
+
+Copy `.env.example` to `.env` for local development or configure all required keys in **Vercel Project Settings → Environment Variables**:
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | **Yes** | PostgreSQL connection string (Neon, Supabase, Vercel Postgres, Railway, etc.) |
+| `AUTH_SECRET` | **Yes** | Random 64-character hex string for signing session cookies |
+| `NEXT_PUBLIC_SITE_URL` | **Yes** | Production URL (`https://www.afcreative.my.id`) |
+| `CLOUDINARY_CLOUD_NAME` | **Yes (Prod)** | Cloudinary cloud name for public CMS images and private submission storage |
+| `CLOUDINARY_API_KEY` | **Yes (Prod)** | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | **Yes (Prod)** | Cloudinary API secret for upload signatures and short-lived private downloads |
+| `ADMIN_SETUP_TOKEN` | Optional | Optional shared secret required on `/admin/setup` before creating the first `SUPER_ADMIN` |
+| `ADMIN_INIT_EMAIL` / `NAME` / `PASSWORD` | Optional | Used only when running `npm run admin:create` from the CLI |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `ADMIN_NOTIFICATION_EMAIL` | Optional | Enables email notifications for new music submissions and contact inquiries |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Optional | Distributed rate limiting across serverless instances (falls back to in-memory if omitted) |
+
+Generate a secure `AUTH_SECRET`:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+---
+
+## Local Development Setup
 
 ```bash
 npm install
+cp .env.example .env
+# Set DATABASE_URL and AUTH_SECRET in .env
+npx prisma migrate deploy
+npm run db:seed
 npm run dev
 ```
 
-Buka http://localhost:3000
+Note: In local development (`NODE_ENV !== "production"`), if Cloudinary environment variables are omitted, file uploads automatically fall back to `.local-storage/` (gitignored). In production (`VERCEL=1` or `NODE_ENV=production`), Cloudinary must be configured; local filesystem storage is disabled.
 
-## Struktur konten
+---
 
-Semua teks/link yang gampang diganti ada di **`lib/data.ts`**:
+## Vercel & PostgreSQL Deployment Guide
 
-- `shorts` — daftar video Shorts (id YouTube, judul, tag)
-- `longform` — daftar video long-form
-- `services` — 4 layanan (V1/V2/A1/A2)
-- `process` — 4 langkah cara kerja
-- `CONTACT_EMAIL` — email kontak
-- `SITE_URL` — dipakai untuk metadata/SEO, isi dengan domain final
-
-Ganti isi array-nya sesuai kebutuhan (misalnya tambah/kurangi video,
-ganti judul, ganti email) — tidak perlu sentuh komponen lain.
-
-Logo ada di `public/logo.png`.
-
-## Deploy ke Vercel
-
-1. Push folder ini ke repo GitHub (baru atau existing).
-2. Buka https://vercel.com → **Add New Project** → import repo tersebut.
-3. Framework Preset otomatis kedeteksi "Next.js", biarkan default (build
-   command `next build`, output otomatis) → klik **Deploy**.
-4. Setelah deploy pertama sukses, buka **Project → Settings → Domains**,
-   tambahkan domain kamu (misal `afcreative.my.id`).
-
-## Menyambungkan domain yang NS-nya sudah di Cloudflare
-
-Karena NS domain kamu sudah diarahkan ke Cloudflare, kelola DNS record-nya
-dari dashboard Cloudflare (bukan dari registrar):
-
-1. Di Vercel → Settings → Domains, setelah kamu tambahkan domain, Vercel
-   akan kasih tahu record yang perlu ditambahkan — biasanya:
-   - Untuk root domain (`afcreative.my.id`): **A record** ke `76.76.21.21`
-   - Untuk `www`: **CNAME** ke `cname.vercel-dns.com`
-2. Buka Cloudflare dashboard → domain kamu → **DNS** → tambahkan record
-   di atas persis sesuai yang Vercel tampilkan.
-3. Set **Proxy status** record tersebut ke **DNS only** (awan abu-abu,
-   bukan oranye) — proxy Cloudflare yang aktif kadang bikin validasi SSL
-   Vercel gagal.
-4. Tunggu beberapa menit sampai Vercel menandai domain sebagai **Valid**
-   dan SSL aktif otomatis.
-
-## Catatan soal font
-
-Website ini pakai Google Fonts (Archivo, Inter, JetBrains Mono) lewat
-`next/font/google`, yang di-fetch otomatis saat proses build. Build akan
-berhasil normal di Vercel karena ada akses internet penuh.
+1. **Provision PostgreSQL**: Create a managed PostgreSQL database (e.g. Neon, Supabase, or Vercel Postgres) and copy the connection string as `DATABASE_URL`.
+2. **Configure Cloudinary**: Create a Cloudinary account and add `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`.
+   - In Cloudinary Security Settings, ensure **Private** and **Authenticated** delivery types remain restricted (unsigned delivery disabled) so submitted audio masters stay private.
+3. **Import into Vercel**:
+   - Connect the GitHub repository in Vercel.
+   - Add all required environment variables from `.env.example` under **Settings → Environment Variables**.
+   - Build command: `npx prisma migrate deploy && npm run build` (or run `npx prisma migrate deploy` once against your production database before deploying).
+4. **Seed Default CMS Content** (optional — `/admin/setup` also initializes default settings and pages automatically):
+   ```bash
+   DATABASE_URL="your-prod-db-url" npm run db:seed
+   ```
+5. **Create Your First Admin Account**:
+   - **Option A (Browser)**: Visit `https://www.afcreative.my.id/admin/setup` (only accessible when zero admin accounts exist; enter `ADMIN_SETUP_TOKEN` if configured) to create the initial `SUPER_ADMIN`. Once created, `/admin/setup` locks permanently.
+   - **Option B (CLI)**:
+     ```bash
+     DATABASE_URL="your-prod-db-url" ADMIN_INIT_EMAIL="admin@afcreative.my.id" ADMIN_INIT_NAME="Label Admin" ADMIN_INIT_PASSWORD="StrongPassword123!" npm run admin:create
+     ```
+6. **Sign In**: Open `/admin/login` and begin publishing artists, releases, and customizing settings.

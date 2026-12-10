@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { Archivo, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import { SITE_URL } from "@/lib/data";
+import { getWebsiteSettings } from "@/lib/site-data";
+import { sanitizeHexColor } from "@/lib/slug";
+
+export const dynamic = "force-dynamic";
 
 const archivo = Archivo({
   variable: "--font-archivo",
@@ -24,32 +27,80 @@ const monoEditor = JetBrains_Mono({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: "AF Creative Studio — Video Editing untuk Konten Faceless",
-  description:
-    "AF Creative Studio bantu creator ubah raw footage jadi konten short-form & long-form yang rapi, ritmis, dan enak ditonton. Spesialis konten faceless, terbuka buat semua jenis konten.",
-  icons: {
-    icon: "/logo.png",
-  },
-  openGraph: {
-    title: "AF Creative Studio — Video Editing untuk Konten Faceless",
-    description:
-      "Portofolio & jasa video editing — short-form dan long-form, spesialis konten faceless.",
-    url: SITE_URL,
-    siteName: "AF Creative Studio",
-    locale: "id_ID",
-    type: "website",
-  },
-};
+function resolveMetadataBase(rawUrl: string): URL {
+  try {
+    return new URL(rawUrl);
+  } catch {
+    return new URL("https://www.afcreative.my.id");
+  }
+}
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getWebsiteSettings();
+  const baseUrl = resolveMetadataBase(
+    settings.canonicalBaseUrl || "https://www.afcreative.my.id"
+  );
+  const favicon = settings.faviconUrl || "/favicon.ico";
+
+  return {
+    metadataBase: baseUrl,
+    title: {
+      default: settings.seoTitle,
+      template: `%s — ${settings.siteName}`,
+    },
+    description: settings.seoDescription,
+    keywords: settings.seoKeywords
+      .split(",")
+      .map((k) => k.trim())
+      .filter(Boolean),
+    icons: {
+      icon: favicon,
+      shortcut: favicon,
+      apple: settings.primaryLogoUrl || "/logo.png",
+    },
+    openGraph: {
+      title: settings.seoTitle,
+      description: settings.seoDescription,
+      url: baseUrl.toString(),
+      siteName: settings.siteName,
+      locale: "en_US",
+      type: "website",
+      images: settings.ogImageUrl ? [{ url: settings.ogImageUrl }] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: settings.seoTitle,
+      description: settings.seoDescription,
+      images: settings.ogImageUrl ? [settings.ogImageUrl] : undefined,
+    },
+    alternates: {
+      canonical: "/",
+    },
+  };
+}
+
+export default async function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  const settings = await getWebsiteSettings();
+  const primary = sanitizeHexColor(settings.primaryColor, "#172444");
+  const accent = sanitizeHexColor(settings.accentColor, "#E8B93F");
+  const background = sanitizeHexColor(settings.backgroundColor, "#FFFFFF");
+
+  const themeStyle = {
+    "--primary": primary,
+    "--foreground": primary,
+    "--accent": accent,
+    "--background": background,
+  } as React.CSSProperties;
+
   return (
     <html
-      lang="id"
+      lang="en"
+      style={themeStyle}
       className={`${archivo.variable} ${inter.variable} ${monoEditor.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-paper text-navy">
+      <body className="min-h-full flex flex-col bg-background text-foreground">
         {children}
       </body>
     </html>
