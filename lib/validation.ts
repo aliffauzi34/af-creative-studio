@@ -119,10 +119,30 @@ export const websiteSettingsSchema = z.object({
   seoDescription: z.string().trim().min(10).max(500),
   seoKeywords: z.string().trim().max(500),
   canonicalBaseUrl: optionalHttpUrl,
+  translations: z
+    .object({
+      id: z
+        .object({
+          tagline: z.string().trim().max(200).optional(),
+          description: z.string().trim().max(2000).optional(),
+          heroLabel: z.string().trim().max(120).optional(),
+          heroTitle: z.string().trim().max(300).optional(),
+          heroDescription: z.string().trim().max(1000).optional(),
+          heroPrimaryCtaLabel: z.string().trim().max(80).optional(),
+          heroSecondaryCtaLabel: z.string().trim().max(80).optional(),
+          footerDescription: z.string().trim().max(1000).optional(),
+          footerCopyright: z.string().trim().max(240).optional(),
+          seoTitle: z.string().trim().max(160).optional(),
+          seoDescription: z.string().trim().max(500).optional(),
+        })
+        .optional(),
+    })
+    .optional(),
 });
 
 export const navigationItemSchema = z.object({
   label: z.string().trim().min(1).max(60),
+  labelId: z.string().trim().max(60).optional().default(""),
   href: z.string().trim().min(1).max(300),
   location: z.enum(["HEADER", "FOOTER"]).default("HEADER"),
   order: z.coerce.number().int().min(0).max(1000).default(0),
@@ -160,6 +180,17 @@ export const artistSchema = z.object({
   featured: z.boolean().default(false),
   published: z.boolean().default(false),
   sortOrder: z.coerce.number().int().min(0).max(10000).default(0),
+  translations: z
+    .object({
+      id: z
+        .object({
+          biography: z.string().trim().max(8000).optional(),
+          genre: z.string().trim().max(120).optional(),
+          country: z.string().trim().max(120).optional(),
+        })
+        .optional(),
+    })
+    .optional(),
 });
 
 export const releaseSchema = z.object({
@@ -204,6 +235,16 @@ export const releaseSchema = z.object({
     .default([]),
   featured: z.boolean().default(false),
   published: z.boolean().default(false),
+  translations: z
+    .object({
+      id: z
+        .object({
+          description: z.string().trim().max(8000).optional(),
+          genre: z.string().trim().max(120).optional(),
+        })
+        .optional(),
+    })
+    .optional(),
 });
 
 export const uploadedFileReceiptSchema = z.object({
@@ -277,4 +318,5 @@ export const pageContentUpdateSchema = z.object({
   metaDescription: z.string().trim().max(500).default(""),
   ogImageUrl: optionalUrl.default(""),
   sections: z.record(z.string(), z.unknown()),
+  translations: z.record(z.string(), z.unknown()).optional(),
 });

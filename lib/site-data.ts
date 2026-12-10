@@ -1,5 +1,6 @@
 import type { ReleaseType } from "@prisma/client";
 import { isDatabaseConfigured, prisma } from "@/lib/prisma";
+import type { Locale } from "@/lib/i18n";
 import {
   DEFAULT_ABOUT_SECTIONS,
   DEFAULT_ARTISTS_SECTIONS,
@@ -7,10 +8,13 @@ import {
   DEFAULT_DISTRIBUTION_SECTIONS,
   DEFAULT_HOME_SECTIONS,
   DEFAULT_MUSIC_SECTIONS,
+  DEFAULT_NAV_LABELS_ID,
   DEFAULT_NAVIGATION_ITEMS,
   DEFAULT_PAGES_MAP,
+  DEFAULT_PAGES_MAP_ID,
   DEFAULT_SUBMIT_SECTIONS,
   DEFAULT_WEBSITE_SETTINGS,
+  DEFAULT_WEBSITE_SETTINGS_ID,
   type AboutPageSections,
   type CatalogPageSections,
   type ContactPageSections,
@@ -22,10 +26,17 @@ import {
   type StreamingLink,
   type TrackItem,
   type WebsiteSettingsData,
+  type WebsiteSettingsIdTranslation,
 } from "@/lib/defaults";
 
 function asArray<T>(val: unknown, fallback: T[]): T[] {
   return Array.isArray(val) ? (val as T[]) : fallback;
+}
+
+function asRecord(val: unknown): Record<string, unknown> {
+  return val && typeof val === "object" && !Array.isArray(val)
+    ? (val as Record<string, unknown>)
+    : {};
 }
 
 function mergeObject<T extends object>(defaults: T, raw: unknown): T {
@@ -35,162 +46,373 @@ function mergeObject<T extends object>(defaults: T, raw: unknown): T {
   return { ...defaults, ...(raw as Partial<T>) };
 }
 
-export async function getWebsiteSettings(): Promise<WebsiteSettingsData> {
-  if (!isDatabaseConfigured()) {
-    return DEFAULT_WEBSITE_SETTINGS;
+function pickLocalizedString(
+  enValue: string,
+  enDefault: string,
+  idOverride: unknown,
+  idDefault?: string
+): string {
+  if (typeof idOverride === "string" && idOverride.trim().length > 0) {
+    return idOverride;
   }
-  try {
-    const row = await prisma.websiteSettings.findUnique({
-      where: { id: "default" },
-    });
-    if (!row) return DEFAULT_WEBSITE_SETTINGS;
-    return {
-      id: row.id,
-      siteName: row.siteName,
-      tagline: row.tagline,
-      description: row.description,
-      primaryLogoUrl: row.primaryLogoUrl || "/logo.png",
-      darkLogoUrl: row.darkLogoUrl || "/logo.png",
-      lightLogoUrl: row.lightLogoUrl || "/logo-light.png",
-      faviconUrl: row.faviconUrl || "/favicon.ico",
-      ogImageUrl: row.ogImageUrl || "",
-      heroLabel: row.heroLabel,
-      heroTitle: row.heroTitle,
-      heroDescription: row.heroDescription,
-      heroArtworkUrl: row.heroArtworkUrl || "",
-      heroPrimaryCtaLabel: row.heroPrimaryCtaLabel,
-      heroPrimaryCtaHref: row.heroPrimaryCtaHref,
-      heroSecondaryCtaLabel: row.heroSecondaryCtaLabel,
-      heroSecondaryCtaHref: row.heroSecondaryCtaHref,
-      primaryColor: row.primaryColor || "#172444",
-      accentColor: row.accentColor || "#E8B93F",
-      backgroundColor: row.backgroundColor || "#FFFFFF",
-      contactEmail: row.contactEmail,
-      businessPhone: row.businessPhone,
-      location: row.location,
-      instagramUrl: row.instagramUrl,
-      youtubeUrl: row.youtubeUrl,
-      tiktokUrl: row.tiktokUrl,
-      spotifyUrl: row.spotifyUrl,
-      otherSocialLinks: asArray<SocialLink>(row.otherSocialLinks, []),
-      footerDescription: row.footerDescription,
-      footerCopyright: row.footerCopyright,
-      footerLinks: asArray<FooterLink>(
-        row.footerLinks,
-        DEFAULT_WEBSITE_SETTINGS.footerLinks
-      ),
-      seoTitle: row.seoTitle,
-      seoDescription: row.seoDescription,
-      seoKeywords: row.seoKeywords,
-      canonicalBaseUrl: row.canonicalBaseUrl || "https://www.afcreative.my.id",
-    };
-  } catch {
-    return DEFAULT_WEBSITE_SETTINGS;
+  if (idDefault !== undefined && enValue.trim() === enDefault.trim()) {
+    return idDefault;
   }
+  return enValue;
 }
 
-export async function getHeaderNavigation(): Promise<NavigationItemData[]> {
-  if (!isDatabaseConfigured()) {
-    return DEFAULT_NAVIGATION_ITEMS;
-  }
-  try {
-    const items = await prisma.navigationItem.findMany({
-      where: { location: "HEADER", isVisible: true },
-      orderBy: [{ order: "asc" }, { createdAt: "asc" }],
-    });
-    if (items.length === 0) {
-      const total = await prisma.navigationItem.count();
-      return total === 0 ? DEFAULT_NAVIGATION_ITEMS : [];
+function resolveLocalizedSections<T extends Record<string, unknown>>(
+  enSections: T,
+  enDefaultSections: T,
+  idOverrideSections: Record<string, unknown>,
+  idDefaultSections: T
+): T {
+  const out: Record<string, unknown> = { ...enSections };
+  for (const key of Object.keys(enDefaultSections)) {
+    const ov = idOverrideSections[key];
+    const enVal = enSections[key];
+    const enDef = enDefaultSections[key];
+    const idDef = idDefaultSections[key];
+
+    if (typeof ov === "string" && ov.trim().length > 0) {
+      out[key] = ov;
+    } else if (Array.isArray(ov) && ov.length > 0) {
+      out[key] = ov;
+    } else if (
+      typeof enVal === "string" &&
+      typeof enDef === "string" &&
+      typeof idDef === "string" &&
+      enVal.trim() === enDef.trim()
+    ) {
+      out[key] = idDef;
+    } else if (
+      Array.isArray(enVal) &&
+      Array.isArray(enDef) &&
+      Array.isArray(idDef) &&
+      JSON.stringify(enVal) === JSON.stringify(enDef)
+    ) {
+      out[key] = idDef;
     }
-    return items.map((item) => ({
-      id: item.id,
-      label: item.label,
-      href: item.href,
-      location: item.location,
-      order: item.order,
-      isVisible: item.isVisible,
-      isPrimaryCta: item.isPrimaryCta,
-      openInNewTab: item.openInNewTab,
-    }));
-  } catch {
-    return DEFAULT_NAVIGATION_ITEMS;
   }
+  return out as T;
+}
+
+export async function getWebsiteSettings(
+  locale: Locale = "en"
+): Promise<WebsiteSettingsData> {
+  let base: WebsiteSettingsData = {
+    ...DEFAULT_WEBSITE_SETTINGS,
+    translations: { id: {} },
+  };
+
+  if (isDatabaseConfigured()) {
+    try {
+      const row = await prisma.websiteSettings.findUnique({
+        where: { id: "default" },
+      });
+      if (row) {
+        const rawTranslations = asRecord(row.translations);
+        const idTrans = asRecord(
+          rawTranslations.id
+        ) as WebsiteSettingsIdTranslation;
+        base = {
+          id: row.id,
+          siteName: row.siteName,
+          tagline: row.tagline,
+          description: row.description,
+          primaryLogoUrl: row.primaryLogoUrl || "/logo.png",
+          darkLogoUrl: row.darkLogoUrl || "/logo.png",
+          lightLogoUrl: row.lightLogoUrl || "/logo-light.png",
+          faviconUrl: row.faviconUrl || "/favicon.ico",
+          ogImageUrl: row.ogImageUrl || "",
+          heroLabel: row.heroLabel,
+          heroTitle: row.heroTitle,
+          heroDescription: row.heroDescription,
+          heroArtworkUrl: row.heroArtworkUrl || "",
+          heroPrimaryCtaLabel: row.heroPrimaryCtaLabel,
+          heroPrimaryCtaHref: row.heroPrimaryCtaHref,
+          heroSecondaryCtaLabel: row.heroSecondaryCtaLabel,
+          heroSecondaryCtaHref: row.heroSecondaryCtaHref,
+          primaryColor: row.primaryColor || "#172444",
+          accentColor: row.accentColor || "#E8B93F",
+          backgroundColor: row.backgroundColor || "#FFFFFF",
+          contactEmail: row.contactEmail,
+          businessPhone: row.businessPhone,
+          location: row.location,
+          instagramUrl: row.instagramUrl,
+          youtubeUrl: row.youtubeUrl,
+          tiktokUrl: row.tiktokUrl,
+          spotifyUrl: row.spotifyUrl,
+          otherSocialLinks: asArray<SocialLink>(row.otherSocialLinks, []),
+          footerDescription: row.footerDescription,
+          footerCopyright: row.footerCopyright,
+          footerLinks: asArray<FooterLink>(
+            row.footerLinks,
+            DEFAULT_WEBSITE_SETTINGS.footerLinks
+          ),
+          seoTitle: row.seoTitle,
+          seoDescription: row.seoDescription,
+          seoKeywords: row.seoKeywords,
+          canonicalBaseUrl:
+            row.canonicalBaseUrl || "https://www.afcreative.my.id",
+          translations: { id: idTrans },
+        };
+      }
+    } catch {
+      // fall back cleanly to defaults
+    }
+  }
+
+  if (locale !== "id") {
+    return base;
+  }
+
+  const idT = base.translations?.id || {};
+  return {
+    ...base,
+    tagline: pickLocalizedString(
+      base.tagline,
+      DEFAULT_WEBSITE_SETTINGS.tagline,
+      idT.tagline,
+      DEFAULT_WEBSITE_SETTINGS_ID.tagline
+    ),
+    description: pickLocalizedString(
+      base.description,
+      DEFAULT_WEBSITE_SETTINGS.description,
+      idT.description,
+      DEFAULT_WEBSITE_SETTINGS_ID.description
+    ),
+    heroLabel: pickLocalizedString(
+      base.heroLabel,
+      DEFAULT_WEBSITE_SETTINGS.heroLabel,
+      idT.heroLabel,
+      DEFAULT_WEBSITE_SETTINGS_ID.heroLabel
+    ),
+    heroTitle: pickLocalizedString(
+      base.heroTitle,
+      DEFAULT_WEBSITE_SETTINGS.heroTitle,
+      idT.heroTitle,
+      DEFAULT_WEBSITE_SETTINGS_ID.heroTitle
+    ),
+    heroDescription: pickLocalizedString(
+      base.heroDescription,
+      DEFAULT_WEBSITE_SETTINGS.heroDescription,
+      idT.heroDescription,
+      DEFAULT_WEBSITE_SETTINGS_ID.heroDescription
+    ),
+    heroPrimaryCtaLabel: pickLocalizedString(
+      base.heroPrimaryCtaLabel,
+      DEFAULT_WEBSITE_SETTINGS.heroPrimaryCtaLabel,
+      idT.heroPrimaryCtaLabel,
+      DEFAULT_WEBSITE_SETTINGS_ID.heroPrimaryCtaLabel
+    ),
+    heroSecondaryCtaLabel: pickLocalizedString(
+      base.heroSecondaryCtaLabel,
+      DEFAULT_WEBSITE_SETTINGS.heroSecondaryCtaLabel,
+      idT.heroSecondaryCtaLabel,
+      DEFAULT_WEBSITE_SETTINGS_ID.heroSecondaryCtaLabel
+    ),
+    footerDescription: pickLocalizedString(
+      base.footerDescription,
+      DEFAULT_WEBSITE_SETTINGS.footerDescription,
+      idT.footerDescription,
+      DEFAULT_WEBSITE_SETTINGS_ID.footerDescription
+    ),
+    footerCopyright: pickLocalizedString(
+      base.footerCopyright,
+      DEFAULT_WEBSITE_SETTINGS.footerCopyright,
+      idT.footerCopyright,
+      DEFAULT_WEBSITE_SETTINGS_ID.footerCopyright
+    ),
+    footerLinks: base.footerLinks.map((link) => ({
+      ...link,
+      label:
+        DEFAULT_NAV_LABELS_ID[link.href] ||
+        DEFAULT_NAV_LABELS_ID[link.label] ||
+        link.label,
+    })),
+    seoTitle: pickLocalizedString(
+      base.seoTitle,
+      DEFAULT_WEBSITE_SETTINGS.seoTitle,
+      idT.seoTitle,
+      DEFAULT_WEBSITE_SETTINGS_ID.seoTitle
+    ),
+    seoDescription: pickLocalizedString(
+      base.seoDescription,
+      DEFAULT_WEBSITE_SETTINGS.seoDescription,
+      idT.seoDescription,
+      DEFAULT_WEBSITE_SETTINGS_ID.seoDescription
+    ),
+  };
+}
+
+export async function getHeaderNavigation(
+  locale: Locale = "en"
+): Promise<NavigationItemData[]> {
+  let items: NavigationItemData[] = DEFAULT_NAVIGATION_ITEMS;
+
+  if (isDatabaseConfigured()) {
+    try {
+      const dbItems = await prisma.navigationItem.findMany({
+        where: { location: "HEADER", isVisible: true },
+        orderBy: [{ order: "asc" }, { createdAt: "asc" }],
+      });
+      if (dbItems.length > 0) {
+        items = dbItems.map((item) => ({
+          id: item.id,
+          label: item.label,
+          labelId: item.labelId,
+          href: item.href,
+          location: item.location,
+          order: item.order,
+          isVisible: item.isVisible,
+          isPrimaryCta: item.isPrimaryCta,
+          openInNewTab: item.openInNewTab,
+        }));
+      } else {
+        const total = await prisma.navigationItem.count();
+        items = total === 0 ? DEFAULT_NAVIGATION_ITEMS : [];
+      }
+    } catch {
+      items = DEFAULT_NAVIGATION_ITEMS;
+    }
+  }
+
+  if (locale !== "id") return items;
+
+  return items.map((item) => ({
+    ...item,
+    label:
+      item.labelId?.trim() ||
+      DEFAULT_NAV_LABELS_ID[item.href] ||
+      DEFAULT_NAV_LABELS_ID[item.label] ||
+      item.label,
+  }));
 }
 
 export async function getPageData<T extends object>(
   slug: string,
-  defaultSections: T
+  defaultSections: T,
+  locale: Locale = "en"
 ): Promise<{
   title: string;
   metaTitle: string;
   metaDescription: string;
   ogImageUrl: string;
   sections: T;
+  translations?: {
+    id?: {
+      title?: string;
+      metaTitle?: string;
+      metaDescription?: string;
+      sections?: Record<string, unknown>;
+    };
+  };
 }> {
-  const defPage = DEFAULT_PAGES_MAP[slug] ?? {
+  const defEn = DEFAULT_PAGES_MAP[slug] ?? {
     title: slug,
     metaTitle: DEFAULT_WEBSITE_SETTINGS.seoTitle,
     metaDescription: DEFAULT_WEBSITE_SETTINGS.seoDescription,
     sections: defaultSections,
   };
+  const defId = DEFAULT_PAGES_MAP_ID[slug] ?? defEn;
 
-  if (!isDatabaseConfigured()) {
-    return {
-      title: defPage.title,
-      metaTitle: defPage.metaTitle,
-      metaDescription: defPage.metaDescription,
-      ogImageUrl: "",
-      sections: defaultSections,
-    };
-  }
+  let base = {
+    title: defEn.title,
+    metaTitle: defEn.metaTitle,
+    metaDescription: defEn.metaDescription,
+    ogImageUrl: "",
+    sections: defaultSections,
+    translations: {
+      id: {} as {
+        title?: string;
+        metaTitle?: string;
+        metaDescription?: string;
+        sections?: Record<string, unknown>;
+      },
+    },
+  };
 
-  try {
-    const row = await prisma.pageContent.findUnique({ where: { slug } });
-    if (!row) {
-      return {
-        title: defPage.title,
-        metaTitle: defPage.metaTitle,
-        metaDescription: defPage.metaDescription,
-        ogImageUrl: "",
-        sections: defaultSections,
-      };
+  if (isDatabaseConfigured()) {
+    try {
+      const row = await prisma.pageContent.findUnique({ where: { slug } });
+      if (row) {
+        const rawT = asRecord(row.translations);
+        const idT = asRecord(rawT.id);
+        base = {
+          title: row.title || defEn.title,
+          metaTitle: row.metaTitle || defEn.metaTitle,
+          metaDescription: row.metaDescription || defEn.metaDescription,
+          ogImageUrl: row.ogImageUrl || "",
+          sections: mergeObject(defaultSections, row.sections),
+          translations: {
+            id: {
+              title: typeof idT.title === "string" ? idT.title : "",
+              metaTitle:
+                typeof idT.metaTitle === "string" ? idT.metaTitle : "",
+              metaDescription:
+                typeof idT.metaDescription === "string"
+                  ? idT.metaDescription
+                  : "",
+              sections: asRecord(idT.sections),
+            },
+          },
+        };
+      }
+    } catch {
+      // use defaults
     }
-
-    return {
-      title: row.title || defPage.title,
-      metaTitle: row.metaTitle || defPage.metaTitle,
-      metaDescription: row.metaDescription || defPage.metaDescription,
-      ogImageUrl: row.ogImageUrl || "",
-      sections: mergeObject(defaultSections, row.sections),
-    };
-  } catch {
-    return {
-      title: defPage.title,
-      metaTitle: defPage.metaTitle,
-      metaDescription: defPage.metaDescription,
-      ogImageUrl: "",
-      sections: defaultSections,
-    };
   }
+
+  if (locale !== "id") {
+    return base;
+  }
+
+  const idT = base.translations?.id || {};
+  const idSections = resolveLocalizedSections(
+    base.sections as unknown as Record<string, unknown>,
+    defEn.sections as unknown as Record<string, unknown>,
+    idT.sections || {},
+    defId.sections as unknown as Record<string, unknown>
+  ) as unknown as T;
+
+  return {
+    ...base,
+    title: pickLocalizedString(base.title, defEn.title, idT.title, defId.title),
+    metaTitle: pickLocalizedString(
+      base.metaTitle,
+      defEn.metaTitle,
+      idT.metaTitle,
+      defId.metaTitle
+    ),
+    metaDescription: pickLocalizedString(
+      base.metaDescription,
+      defEn.metaDescription,
+      idT.metaDescription,
+      defId.metaDescription
+    ),
+    sections: idSections,
+  };
 }
 
-export const getHomePageData = () =>
-  getPageData<HomeSectionsContent>("home", DEFAULT_HOME_SECTIONS);
-export const getAboutPageData = () =>
-  getPageData<AboutPageSections>("about", DEFAULT_ABOUT_SECTIONS);
-export const getDistributionPageData = () =>
+export const getHomePageData = (locale: Locale = "en") =>
+  getPageData<HomeSectionsContent>("home", DEFAULT_HOME_SECTIONS, locale);
+export const getAboutPageData = (locale: Locale = "en") =>
+  getPageData<AboutPageSections>("about", DEFAULT_ABOUT_SECTIONS, locale);
+export const getDistributionPageData = (locale: Locale = "en") =>
   getPageData<DistributionPageSections>(
     "distribution",
-    DEFAULT_DISTRIBUTION_SECTIONS
+    DEFAULT_DISTRIBUTION_SECTIONS,
+    locale
   );
-export const getContactPageData = () =>
-  getPageData<ContactPageSections>("contact", DEFAULT_CONTACT_SECTIONS);
-export const getMusicPageData = () =>
-  getPageData<CatalogPageSections>("music", DEFAULT_MUSIC_SECTIONS);
-export const getArtistsPageData = () =>
-  getPageData<CatalogPageSections>("artists", DEFAULT_ARTISTS_SECTIONS);
-export const getSubmitPageData = () =>
-  getPageData<CatalogPageSections>("submit", DEFAULT_SUBMIT_SECTIONS);
+export const getContactPageData = (locale: Locale = "en") =>
+  getPageData<ContactPageSections>("contact", DEFAULT_CONTACT_SECTIONS, locale);
+export const getMusicPageData = (locale: Locale = "en") =>
+  getPageData<CatalogPageSections>("music", DEFAULT_MUSIC_SECTIONS, locale);
+export const getArtistsPageData = (locale: Locale = "en") =>
+  getPageData<CatalogPageSections>("artists", DEFAULT_ARTISTS_SECTIONS, locale);
+export const getSubmitPageData = (locale: Locale = "en") =>
+  getPageData<CatalogPageSections>("submit", DEFAULT_SUBMIT_SECTIONS, locale);
 
 export interface PublicArtistDTO {
   id: string;
@@ -245,6 +467,55 @@ export interface PublicReleaseDTO {
   }[];
 }
 
+function resolveReleaseLocaleFields(
+  r: {
+    description: string;
+    genre: string;
+    translations: unknown;
+  },
+  locale: Locale
+) {
+  if (locale !== "id") {
+    return { description: r.description, genre: r.genre };
+  }
+  const idT = asRecord(asRecord(r.translations).id);
+  return {
+    description:
+      typeof idT.description === "string" && idT.description.trim()
+        ? idT.description
+        : r.description,
+    genre:
+      typeof idT.genre === "string" && idT.genre.trim() ? idT.genre : r.genre,
+  };
+}
+
+function resolveArtistLocaleFields(
+  a: {
+    biography: string;
+    genre: string;
+    country: string;
+    translations: unknown;
+  },
+  locale: Locale
+) {
+  if (locale !== "id") {
+    return { biography: a.biography, genre: a.genre, country: a.country };
+  }
+  const idT = asRecord(asRecord(a.translations).id);
+  return {
+    biography:
+      typeof idT.biography === "string" && idT.biography.trim()
+        ? idT.biography
+        : a.biography,
+    genre:
+      typeof idT.genre === "string" && idT.genre.trim() ? idT.genre : a.genre,
+    country:
+      typeof idT.country === "string" && idT.country.trim()
+        ? idT.country
+        : a.country,
+  };
+}
+
 export async function getPublishedReleases(filters?: {
   type?: string;
   genre?: string;
@@ -252,8 +523,10 @@ export async function getPublishedReleases(filters?: {
   year?: string;
   query?: string;
   limit?: number;
+  locale?: Locale;
 }): Promise<PublicReleaseDTO[]> {
   if (!isDatabaseConfigured()) return [];
+  const locale = filters?.locale ?? "en";
 
   try {
     const where: Record<string, unknown> = { published: true };
@@ -329,30 +602,33 @@ export async function getPublishedReleases(filters?: {
       take: filters?.limit,
     });
 
-    return rows.map((r) => ({
-      id: r.id,
-      title: r.title,
-      slug: r.slug,
-      releaseType: r.releaseType,
-      releaseDate: r.releaseDate,
-      genre: r.genre,
-      description: r.description,
-      coverArtworkUrl: r.coverArtworkUrl,
-      catalogNumber: r.catalogNumber,
-      songwriterCredits: r.songwriterCredits,
-      producerCredits: r.producerCredits,
-      spotifyUrl: r.spotifyUrl,
-      appleMusicUrl: r.appleMusicUrl,
-      youtubeUrl: r.youtubeUrl,
-      otherStreamingLinks: asArray<StreamingLink>(r.otherStreamingLinks, []),
-      tracklist: asArray<TrackItem>(r.tracklist, []),
-      featured: r.featured,
-      artist: r.artist,
-      collaborators: r.collaborators.map((c) => ({
-        artist: c.artist,
-        role: c.role,
-      })),
-    }));
+    return rows.map((r) => {
+      const loc = resolveReleaseLocaleFields(r, locale);
+      return {
+        id: r.id,
+        title: r.title,
+        slug: r.slug,
+        releaseType: r.releaseType,
+        releaseDate: r.releaseDate,
+        genre: loc.genre,
+        description: loc.description,
+        coverArtworkUrl: r.coverArtworkUrl,
+        catalogNumber: r.catalogNumber,
+        songwriterCredits: r.songwriterCredits,
+        producerCredits: r.producerCredits,
+        spotifyUrl: r.spotifyUrl,
+        appleMusicUrl: r.appleMusicUrl,
+        youtubeUrl: r.youtubeUrl,
+        otherStreamingLinks: asArray<StreamingLink>(r.otherStreamingLinks, []),
+        tracklist: asArray<TrackItem>(r.tracklist, []),
+        featured: r.featured,
+        artist: r.artist,
+        collaborators: r.collaborators.map((c) => ({
+          artist: c.artist,
+          role: c.role,
+        })),
+      };
+    });
   } catch {
     return [];
   }
@@ -402,7 +678,8 @@ export async function getPublishedReleaseFilterOptions(): Promise<{
 }
 
 export async function getPublishedReleaseBySlug(
-  slug: string
+  slug: string,
+  locale: Locale = "en"
 ): Promise<PublicReleaseDTO | null> {
   if (!isDatabaseConfigured()) return null;
   try {
@@ -430,14 +707,15 @@ export async function getPublishedReleaseBySlug(
     });
     if (!r) return null;
 
+    const loc = resolveReleaseLocaleFields(r, locale);
     return {
       id: r.id,
       title: r.title,
       slug: r.slug,
       releaseType: r.releaseType,
       releaseDate: r.releaseDate,
-      genre: r.genre,
-      description: r.description,
+      genre: loc.genre,
+      description: loc.description,
       coverArtworkUrl: r.coverArtworkUrl,
       catalogNumber: r.catalogNumber,
       songwriterCredits: r.songwriterCredits,
@@ -459,7 +737,10 @@ export async function getPublishedReleaseBySlug(
   }
 }
 
-export async function getPublishedArtists(limit?: number): Promise<PublicArtistDTO[]> {
+export async function getPublishedArtists(
+  limit?: number,
+  locale: Locale = "en"
+): Promise<PublicArtistDTO[]> {
   if (!isDatabaseConfigured()) return [];
   try {
     const rows = await prisma.artist.findMany({
@@ -475,29 +756,35 @@ export async function getPublishedArtists(limit?: number): Promise<PublicArtistD
       take: limit,
     });
 
-    return rows.map((a) => ({
-      id: a.id,
-      name: a.name,
-      slug: a.slug,
-      biography: a.biography,
-      photoUrl: a.photoUrl,
-      genre: a.genre,
-      country: a.country,
-      spotifyUrl: a.spotifyUrl,
-      appleMusicUrl: a.appleMusicUrl,
-      youtubeUrl: a.youtubeUrl,
-      instagramUrl: a.instagramUrl,
-      tiktokUrl: a.tiktokUrl,
-      otherLinks: asArray<SocialLink>(a.otherLinks, []),
-      featured: a.featured,
-      releaseCount: a._count.releases,
-    }));
+    return rows.map((a) => {
+      const loc = resolveArtistLocaleFields(a, locale);
+      return {
+        id: a.id,
+        name: a.name,
+        slug: a.slug,
+        biography: loc.biography,
+        photoUrl: a.photoUrl,
+        genre: loc.genre,
+        country: loc.country,
+        spotifyUrl: a.spotifyUrl,
+        appleMusicUrl: a.appleMusicUrl,
+        youtubeUrl: a.youtubeUrl,
+        instagramUrl: a.instagramUrl,
+        tiktokUrl: a.tiktokUrl,
+        otherLinks: asArray<SocialLink>(a.otherLinks, []),
+        featured: a.featured,
+        releaseCount: a._count.releases,
+      };
+    });
   } catch {
     return [];
   }
 }
 
-export async function getPublishedArtistBySlug(slug: string): Promise<{
+export async function getPublishedArtistBySlug(
+  slug: string,
+  locale: Locale = "en"
+): Promise<{
   artist: PublicArtistDTO;
   releases: PublicReleaseDTO[];
 } | null> {
@@ -508,17 +795,21 @@ export async function getPublishedArtistBySlug(slug: string): Promise<{
     });
     if (!a) return null;
 
-    const releases = await getPublishedReleases({ artistSlug: a.slug });
+    const releases = await getPublishedReleases({
+      artistSlug: a.slug,
+      locale,
+    });
+    const loc = resolveArtistLocaleFields(a, locale);
 
     return {
       artist: {
         id: a.id,
         name: a.name,
         slug: a.slug,
-        biography: a.biography,
+        biography: loc.biography,
         photoUrl: a.photoUrl,
-        genre: a.genre,
-        country: a.country,
+        genre: loc.genre,
+        country: loc.country,
         spotifyUrl: a.spotifyUrl,
         appleMusicUrl: a.appleMusicUrl,
         youtubeUrl: a.youtubeUrl,

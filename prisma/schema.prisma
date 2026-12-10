@@ -97,6 +97,7 @@ model WebsiteSettings {
   seoDescription        String   @db.Text @default("AF Creative Studio is an independent record label focused on music releases, independent artists, music distribution opportunities, and creative development within the music industry.")
   seoKeywords           String   @default("AF Creative Studio, independent record label, music distribution, independent artists, submit music")
   canonicalBaseUrl      String   @default("https://www.afcreative.my.id")
+  translations          Json     @default("{}")
   updatedAt             DateTime @updatedAt
 }
 
@@ -108,12 +109,14 @@ model PageContent {
   metaDescription String   @db.Text @default("")
   ogImageUrl      String   @default("")
   sections        Json     @default("{}")
+  translations    Json     @default("{}")
   updatedAt       DateTime @updatedAt
 }
 
 model NavigationItem {
   id           String      @id @default(cuid())
   label        String
+  labelId      String      @default("")
   href         String
   location     NavLocation @default(HEADER)
   order        Int         @default(0)
@@ -140,6 +143,7 @@ model Artist {
   instagramUrl  String          @default("")
   tiktokUrl     String          @default("")
   otherLinks    Json            @default("[]")
+  translations  Json            @default("{}")
   featured      Boolean         @default(false)
   published     Boolean         @default(false)
   sortOrder     Int             @default(0)
@@ -170,6 +174,7 @@ model Release {
   youtubeUrl          String          @default("")
   otherStreamingLinks Json            @default("[]")
   tracklist           Json            @default("[]")
+  translations        Json            @default("{}")
   featured            Boolean         @default(false)
   published           Boolean         @default(false)
   createdAt           DateTime        @default(now())

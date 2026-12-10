@@ -25,6 +25,12 @@ export default async function AdminArtistsPage() {
     otherLinks: Array.isArray(a.otherLinks)
       ? (a.otherLinks as { label: string; url: string }[])
       : [],
+    translations:
+      a.translations && typeof a.translations === "object"
+        ? (a.translations as {
+            id?: { biography?: string; genre?: string; country?: string };
+          })
+        : { id: {} },
     featured: a.featured,
     published: a.published,
     sortOrder: a.sortOrder,

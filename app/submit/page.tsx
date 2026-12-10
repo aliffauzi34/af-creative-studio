@@ -3,11 +3,13 @@ import Link from "next/link";
 import PublicShell from "@/components/PublicShell";
 import MusicSubmissionForm from "@/components/MusicSubmissionForm";
 import { getSubmitPageData } from "@/lib/site-data";
+import { getRequestLocale } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const page = await getSubmitPageData();
+  const locale = await getRequestLocale();
+  const page = await getSubmitPageData(locale);
   return {
     title: page.metaTitle || "Submit Your Music",
     description: page.metaDescription,
@@ -21,7 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SubmitMusicPage() {
-  const page = await getSubmitPageData();
+  const locale = await getRequestLocale();
+  const page = await getSubmitPageData(locale);
 
   return (
     <PublicShell>
@@ -43,14 +46,14 @@ export default async function SubmitMusicPage() {
               href={page.sections.ctaHref || "/distribution"}
               className="focus-ring shrink-0 rounded-sm border border-border px-4 py-2.5 text-xs font-semibold text-foreground transition hover:border-foreground"
             >
-              {page.sections.ctaLabel || "Read Distribution Process"}
+              {page.sections.ctaLabel}
             </Link>
           </div>
         </div>
       </section>
 
       <section className="mx-auto max-w-5xl px-5 py-12 sm:px-8 lg:py-16">
-        <MusicSubmissionForm />
+        <MusicSubmissionForm locale={locale} />
       </section>
     </PublicShell>
   );

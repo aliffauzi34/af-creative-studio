@@ -4,11 +4,14 @@ import { ArrowRight, Mail, MapPin, Phone } from "lucide-react";
 import PublicShell from "@/components/PublicShell";
 import ContactForm from "@/components/ContactForm";
 import { getContactPageData, getWebsiteSettings } from "@/lib/site-data";
+import { getRequestLocale } from "@/lib/locale";
+import { getMessages } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const page = await getContactPageData();
+  const locale = await getRequestLocale();
+  const page = await getContactPageData(locale);
   return {
     title: page.metaTitle || "Contact",
     description: page.metaDescription,
@@ -22,9 +25,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ContactPage() {
+  const locale = await getRequestLocale();
+  const t = getMessages(locale);
+
   const [page, settings] = await Promise.all([
-    getContactPageData(),
-    getWebsiteSettings(),
+    getContactPageData(locale),
+    getWebsiteSettings(locale),
   ]);
 
   const s = page.sections;
@@ -63,7 +69,7 @@ export default async function ContactPage() {
           <div className="space-y-8 lg:col-span-5">
             <div className="border border-border bg-muted/50 p-6 sm:p-7">
               <p className="timecode text-xs uppercase text-accent">
-                Direct Channels
+                {t.contact.directChannels}
               </p>
 
               <div className="mt-5 space-y-4 text-sm">
@@ -72,7 +78,7 @@ export default async function ContactPage() {
                     <Mail className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />
                     <div>
                       <p className="timecode text-[10px] uppercase text-secondary">
-                        Email
+                        {t.contact.emailLabel}
                       </p>
                       <a
                         href={`mailto:${settings.contactEmail}`}
@@ -89,7 +95,7 @@ export default async function ContactPage() {
                     <Phone className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />
                     <div>
                       <p className="timecode text-[10px] uppercase text-secondary">
-                        Business Phone
+                        {t.contact.phoneLabel}
                       </p>
                       <p className="font-medium text-foreground">
                         {settings.businessPhone}
@@ -103,7 +109,7 @@ export default async function ContactPage() {
                     <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />
                     <div>
                       <p className="timecode text-[10px] uppercase text-secondary">
-                        Location
+                        {t.contact.locationLabel}
                       </p>
                       <p className="font-medium text-foreground">
                         {settings.location}
@@ -116,7 +122,7 @@ export default async function ContactPage() {
               {socialItems.length > 0 && (
                 <div className="mt-6 border-t border-border pt-5">
                   <p className="timecode text-[10.5px] uppercase text-secondary">
-                    Social &amp; Channels
+                    {t.contact.socialChannels}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {socialItems.map((item) => (
@@ -137,7 +143,7 @@ export default async function ContactPage() {
 
             <div className="border border-border bg-background p-6">
               <p className="timecode text-[11px] uppercase text-accent">
-                Music Demos &amp; Masters
+                {t.contact.demosHeading}
               </p>
               <p className="mt-2 text-sm leading-relaxed text-secondary">
                 {s.officeHoursNote}
@@ -146,14 +152,14 @@ export default async function ContactPage() {
                 href={s.ctaHref || "/submit"}
                 className="focus-ring mt-5 inline-flex items-center gap-2 rounded-sm bg-primary px-5 py-2.5 text-xs font-semibold text-background transition hover:bg-primary-ink"
               >
-                {s.ctaLabel || "Submit Your Music"}
+                {s.ctaLabel}
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
           </div>
 
           <div className="lg:col-span-7">
-            {s.showForm && <ContactForm />}
+            {s.showForm && <ContactForm locale={locale} />}
           </div>
         </div>
       </section>

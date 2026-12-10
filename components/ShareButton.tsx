@@ -2,9 +2,17 @@
 
 import { useState } from "react";
 import { Check, Share2 } from "lucide-react";
+import { getMessages, type Locale } from "@/lib/i18n";
 
-export default function ShareButton({ title }: { title: string }) {
+export default function ShareButton({
+  title,
+  locale = "en",
+}: {
+  title: string;
+  locale?: Locale;
+}) {
   const [copied, setCopied] = useState(false);
+  const t = getMessages(locale);
 
   async function handleShare() {
     const url = window.location.href;
@@ -13,7 +21,7 @@ export default function ShareButton({ title }: { title: string }) {
         await navigator.share({ title, url });
         return;
       } catch {
-        // user cancelled or unsupported — fallback to clipboard
+        // user cancelled or unsupported
       }
     }
     try {
@@ -34,12 +42,12 @@ export default function ShareButton({ title }: { title: string }) {
       {copied ? (
         <>
           <Check className="h-3.5 w-3.5 text-accent" />
-          Link Copied
+          {t.common.linkCopied}
         </>
       ) : (
         <>
           <Share2 className="h-3.5 w-3.5" />
-          Share Release
+          {t.common.shareRelease}
         </>
       )}
     </button>

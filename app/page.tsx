@@ -5,21 +5,27 @@ import Reveal from "@/components/Reveal";
 import ReleaseCard from "@/components/ReleaseCard";
 import ArtistCard from "@/components/ArtistCard";
 import {
+  getDistributionPageData,
   getHomePageData,
   getPublishedArtists,
   getPublishedReleases,
   getWebsiteSettings,
 } from "@/lib/site-data";
-import { DEFAULT_DISTRIBUTION_SECTIONS } from "@/lib/defaults";
+import { getRequestLocale } from "@/lib/locale";
+import { getMessages } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [settings, homePage, releases, artists] = await Promise.all([
-    getWebsiteSettings(),
-    getHomePageData(),
-    getPublishedReleases({ limit: 6 }),
-    getPublishedArtists(6),
+  const locale = await getRequestLocale();
+  const t = getMessages(locale);
+
+  const [settings, homePage, distPage, releases, artists] = await Promise.all([
+    getWebsiteSettings(locale),
+    getHomePageData(locale),
+    getDistributionPageData(locale),
+    getPublishedReleases({ limit: 6, locale }),
+    getPublishedArtists(6, locale),
   ]);
 
   const sections = homePage.sections;
@@ -83,14 +89,14 @@ export default async function HomePage() {
                     href={settings.heroPrimaryCtaHref || "/music"}
                     className="focus-ring inline-flex items-center gap-2 rounded-sm bg-primary px-6 py-3.5 text-sm font-semibold text-background transition duration-200 hover:-translate-y-0.5 hover:bg-primary-ink"
                   >
-                    {settings.heroPrimaryCtaLabel || "Explore Music"}
+                    {settings.heroPrimaryCtaLabel}
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                   <Link
                     href={settings.heroSecondaryCtaHref || "/submit"}
                     className="focus-ring inline-flex items-center gap-2 rounded-sm border border-foreground/20 px-6 py-3.5 text-sm font-semibold text-foreground transition duration-200 hover:-translate-y-0.5 hover:border-foreground"
                   >
-                    {settings.heroSecondaryCtaLabel || "Submit Your Music"}
+                    {settings.heroSecondaryCtaLabel}
                   </Link>
                 </div>
               </Reveal>
@@ -99,26 +105,26 @@ export default async function HomePage() {
                 <div className="mt-12 grid grid-cols-3 gap-4 border-t border-border pt-6 sm:max-w-md">
                   <div>
                     <p className="timecode text-[10px] uppercase text-secondary">
-                      Focus
+                      {t.home.focusLabel}
                     </p>
                     <p className="mt-1 text-[13px] font-semibold text-foreground">
-                      Independent Releases
+                      {t.home.focusValue}
                     </p>
                   </div>
                   <div>
                     <p className="timecode text-[10px] uppercase text-secondary">
-                      Operations
+                      {t.home.operationsLabel}
                     </p>
                     <p className="mt-1 text-[13px] font-semibold text-foreground">
-                      Music Distribution
+                      {t.home.operationsValue}
                     </p>
                   </div>
                   <div>
                     <p className="timecode text-[10px] uppercase text-secondary">
-                      A&amp;R
+                      {t.home.arLabel}
                     </p>
                     <p className="mt-1 text-[13px] font-semibold text-foreground">
-                      Open Submissions
+                      {t.home.arValue}
                     </p>
                   </div>
                 </div>
@@ -142,7 +148,7 @@ export default async function HomePage() {
                         {settings.siteName}
                       </span>
                       <span className="timecode text-[10px] uppercase text-accent">
-                        EDITION // LABEL
+                        {t.home.editionLabel}
                       </span>
                     </div>
                   </div>
@@ -150,24 +156,21 @@ export default async function HomePage() {
                   <div className="relative border border-border bg-muted p-6 sm:p-8">
                     <div className="flex items-center justify-between border-b border-border pb-4">
                       <span className="timecode text-[10.5px] uppercase text-secondary">
-                        LABEL EDITION // AF-00
+                        {t.home.plateLabel}
                       </span>
-                      <span className="inline-flex items-center gap-1.5 timecode text-[10.5px] uppercase text-foreground">
+                      <span className="timecode inline-flex items-center gap-1.5 text-[10.5px] uppercase text-foreground">
                         <span className="h-2 w-2 rounded-full bg-accent" />
-                        STEREO MASTER
+                        {t.home.stereoMaster}
                       </span>
                     </div>
 
                     <div className="relative my-8 flex aspect-square items-center justify-center border border-border bg-background p-8">
-                      {/* Architectural vinyl sleeve disc motif */}
                       <div className="relative flex h-full w-full items-center justify-center rounded-full border border-border">
                         <div className="flex h-[76%] w-[76%] items-center justify-center rounded-full border border-border/80">
                           <div className="flex h-[54%] w-[54%] items-center justify-center rounded-full border border-primary/20 bg-primary p-6">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
-                              src={
-                                settings.lightLogoUrl || "/logo-light.png"
-                              }
+                              src={settings.lightLogoUrl || "/logo-light.png"}
                               alt={settings.siteName}
                               className="h-7 w-auto object-contain"
                             />
@@ -175,10 +178,10 @@ export default async function HomePage() {
                         </div>
                       </div>
                       <span className="timecode absolute bottom-3 left-3 text-[9.5px] uppercase text-secondary">
-                        33⅓ RPM
+                        {t.home.rpm}
                       </span>
                       <span className="timecode absolute bottom-3 right-3 text-[9.5px] uppercase text-secondary">
-                        INDEPENDENT
+                        {t.home.independent}
                       </span>
                     </div>
 
@@ -195,7 +198,7 @@ export default async function HomePage() {
                         href="/submit"
                         className="focus-ring timecode inline-flex items-center gap-1 border border-border bg-background px-3 py-1.5 text-[10.5px] font-medium uppercase text-foreground transition hover:border-foreground"
                       >
-                        Demo Desk
+                        {t.home.demoDesk}
                         <ArrowUpRight className="h-3 w-3" />
                       </Link>
                     </div>
@@ -229,7 +232,7 @@ export default async function HomePage() {
                     href="/music"
                     className="focus-ring timecode inline-flex items-center gap-1.5 text-xs font-medium uppercase text-foreground transition hover:text-accent"
                   >
-                    {sections.releasesCtaLabel || "View All Releases"}
+                    {sections.releasesCtaLabel}
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
@@ -238,21 +241,24 @@ export default async function HomePage() {
 
             {releases.length > 0 ? (
               <div className="mt-10 space-y-10">
-                {releases.length > 0 && (
-                  <Reveal delay={60}>
-                    <ReleaseCard
-                      release={releases[0]}
-                      logoUrl={logoUrl}
-                      featuredLayout
-                    />
-                  </Reveal>
-                )}
+                <Reveal delay={60}>
+                  <ReleaseCard
+                    release={releases[0]}
+                    logoUrl={logoUrl}
+                    featuredLayout
+                    locale={locale}
+                  />
+                </Reveal>
 
                 {releases.length > 1 && (
                   <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
                     {releases.slice(1).map((release, idx) => (
                       <Reveal key={release.id} delay={(idx % 3) * 70}>
-                        <ReleaseCard release={release} logoUrl={logoUrl} />
+                        <ReleaseCard
+                          release={release}
+                          logoUrl={logoUrl}
+                          locale={locale}
+                        />
                       </Reveal>
                     ))}
                   </div>
@@ -263,16 +269,13 @@ export default async function HomePage() {
                 <div className="mt-10 grid grid-cols-1 gap-8 border border-border bg-background p-8 sm:p-10 md:grid-cols-12 md:items-center">
                   <div className="md:col-span-8">
                     <span className="timecode text-[11px] uppercase text-accent">
-                      CATALOG // OPEN FOR CURATION
+                      {t.home.catalogOpen}
                     </span>
                     <h3 className="mt-3 font-display text-2xl font-bold tracking-tight text-foreground">
-                      Published releases will appear here.
+                      {t.home.emptyReleasesHeading}
                     </h3>
                     <p className="mt-2.5 max-w-xl text-[14.5px] leading-relaxed text-secondary">
-                      AF Creative Studio publishes curated singles, EPs, and
-                      albums managed directly through our label catalog.
-                      Independent artists with upcoming material are invited to
-                      submit their music for review.
+                      {t.home.emptyReleasesBody}
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-3 md:col-span-4 md:justify-end">
@@ -280,13 +283,13 @@ export default async function HomePage() {
                       href="/submit"
                       className="focus-ring rounded-sm bg-primary px-5 py-2.5 text-sm font-semibold text-background transition hover:bg-primary-ink"
                     >
-                      Submit Your Music
+                      {settings.heroSecondaryCtaLabel}
                     </Link>
                     <Link
                       href="/music"
                       className="focus-ring rounded-sm border border-border px-5 py-2.5 text-sm font-semibold text-foreground transition hover:border-foreground"
                     >
-                      {sections.releasesCtaLabel || "View All Releases"}
+                      {sections.releasesCtaLabel}
                     </Link>
                   </div>
                 </div>
@@ -322,7 +325,7 @@ export default async function HomePage() {
                     href="/artists"
                     className="focus-ring timecode inline-flex items-center gap-1.5 text-xs font-medium uppercase text-foreground transition hover:text-accent"
                   >
-                    Explore Artists
+                    {t.common.exploreArtists}
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
@@ -333,7 +336,11 @@ export default async function HomePage() {
               <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
                 {artists.map((artist, idx) => (
                   <Reveal key={artist.id} delay={(idx % 3) * 70}>
-                    <ArtistCard artist={artist} logoUrl={logoUrl} />
+                    <ArtistCard
+                      artist={artist}
+                      logoUrl={logoUrl}
+                      locale={locale}
+                    />
                   </Reveal>
                 ))}
               </div>
@@ -343,19 +350,17 @@ export default async function HomePage() {
                   <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
                     <div>
                       <span className="timecode text-[11px] uppercase text-secondary">
-                        ROSTER // EDITORIAL SHOWCASE
+                        {t.home.rosterShowcase}
                       </span>
                       <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-secondary">
-                        Artist profiles published in the AF Creative Studio CMS
-                        are featured here. We showcase only active collaborators
-                        and verified releases.
+                        {t.home.emptyArtistsBody}
                       </p>
                     </div>
                     <Link
                       href="/artists"
                       className="focus-ring inline-flex shrink-0 items-center gap-2 rounded-sm border border-foreground/20 px-5 py-2.5 text-sm font-semibold text-foreground transition hover:border-foreground"
                     >
-                      View Artist Directory
+                      {t.common.viewArtistDirectory}
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                   </div>
@@ -390,14 +395,14 @@ export default async function HomePage() {
                       href={sections.distributionCtaHref || "/submit"}
                       className="focus-ring inline-flex items-center gap-2 rounded-sm bg-primary px-6 py-3 text-sm font-semibold text-background transition hover:bg-primary-ink"
                     >
-                      {sections.distributionCtaLabel || "Submit Your Music"}
+                      {sections.distributionCtaLabel}
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                     <Link
                       href="/distribution"
                       className="focus-ring rounded-sm border border-border bg-background px-5 py-3 text-sm font-semibold text-foreground transition hover:border-foreground"
                     >
-                      Full Workflow
+                      {t.common.fullWorkflow}
                     </Link>
                   </div>
                 </Reveal>
@@ -405,11 +410,11 @@ export default async function HomePage() {
 
               <div className="lg:col-span-7">
                 <div className="border border-border bg-background">
-                  {DEFAULT_DISTRIBUTION_SECTIONS.steps.map((step, i) => (
+                  {distPage.sections.steps.map((step, i) => (
                     <Reveal key={step.step} delay={i * 60}>
                       <div
                         className={`grid grid-cols-12 gap-4 p-5 sm:p-6 ${
-                          i < DEFAULT_DISTRIBUTION_SECTIONS.steps.length - 1
+                          i < distPage.sections.steps.length - 1
                             ? "border-b border-border"
                             : ""
                         }`}
@@ -462,7 +467,7 @@ export default async function HomePage() {
                       href={sections.aboutCtaHref || "/about"}
                       className="focus-ring timecode inline-flex items-center gap-2 border-b border-foreground pb-1 text-xs font-medium uppercase text-foreground transition hover:border-accent hover:text-accent"
                     >
-                      {sections.aboutCtaLabel || "Read Our Approach"}
+                      {sections.aboutCtaLabel}
                       <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
                   </div>
@@ -485,7 +490,7 @@ export default async function HomePage() {
                   ) : (
                     <div className="border border-border bg-muted p-8">
                       <span className="timecode text-[10.5px] uppercase text-secondary">
-                        COLOPHON // {settings.siteName}
+                        {t.home.colophon} {"//"} {settings.siteName}
                       </span>
                       <div className="my-8 flex items-center gap-4">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -496,21 +501,21 @@ export default async function HomePage() {
                         />
                         <div className="h-9 w-px bg-border" />
                         <p className="font-display text-sm font-extrabold uppercase tracking-tight text-foreground">
-                          Independent Record Label
+                          {t.home.independentRecordLabel}
                         </p>
                       </div>
                       <dl className="grid grid-cols-2 gap-4 border-t border-border pt-5 text-[13px]">
                         <div>
                           <dt className="timecode text-[10px] uppercase text-secondary">
-                            Category
+                            {t.home.categoryLabel}
                           </dt>
                           <dd className="mt-1 font-medium text-foreground">
-                            Record Label &amp; Distribution
+                            {t.home.categoryValue}
                           </dd>
                         </div>
                         <div>
                           <dt className="timecode text-[10px] uppercase text-secondary">
-                            Contact
+                            {t.home.contactLabel}
                           </dt>
                           <dd className="mt-1 truncate font-medium text-foreground">
                             {settings.contactEmail}
@@ -542,7 +547,7 @@ export default async function HomePage() {
               <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
                 <div>
                   <p className="timecode text-xs font-medium text-accent">
-                    05:00 — NEXT RELEASE
+                    {t.home.nextReleaseLabel}
                   </p>
                   <h2 className="mt-4 max-w-2xl font-display text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
                     {sections.finalCtaHeading}
@@ -557,14 +562,14 @@ export default async function HomePage() {
                     href={sections.finalCtaHref || "/submit"}
                     className="focus-ring inline-flex items-center gap-2 rounded-sm bg-accent px-7 py-3.5 text-sm font-semibold text-primary-ink transition duration-200 hover:-translate-y-0.5 hover:brightness-95"
                   >
-                    {sections.finalCtaLabel || "Submit Your Music"}
+                    {sections.finalCtaLabel}
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                   <Link
                     href="/contact"
                     className="focus-ring rounded-sm border border-white/25 px-6 py-3.5 text-sm font-semibold text-white transition hover:border-white/60"
                   >
-                    Contact Label
+                    {t.common.contactLabel}
                   </Link>
                 </div>
               </div>

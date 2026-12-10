@@ -9,7 +9,8 @@ import {
   getPublishedReleaseBySlug,
   getWebsiteSettings,
 } from "@/lib/site-data";
-import { formatReleaseDate } from "@/lib/slug";
+import { getRequestLocale } from "@/lib/locale";
+import { formatLocalizedDate, getMessages } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,8 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const release = await getPublishedReleaseBySlug(slug);
+  const locale = await getRequestLocale();
+  const release = await getPublishedReleaseBySlug(slug, locale);
   if (!release) {
     return { title: "Release Not Found" };
   }
@@ -33,7 +35,7 @@ export async function generateMetadata({
   const title = `${release.title} — ${release.artist.name}`;
   const description =
     release.description?.slice(0, 160) ||
-    `${release.title} (${RELEASE_TYPE_LABEL[release.releaseType] || release.releaseType}) by ${release.artist.name}, released under AF Creative Studio.`;
+    `${release.title} (${RELEASE_TYPE_LABEL[release.releaseType] || release.releaseType}) by ${release.artist.name} — AF Creative Studio.`;
 
   return {
     title,
@@ -63,9 +65,12 @@ export default async function ReleaseDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const locale = await getRequestLocale();
+  const t = getMessages(locale);
+
   const [release, settings] = await Promise.all([
-    getPublishedReleaseBySlug(slug),
-    getWebsiteSettings(),
+    getPublishedReleaseBySlug(slug, locale),
+    getWebsiteSettings(locale),
   ]);
 
   if (!release) {
@@ -114,9 +119,12 @@ export default async function ReleaseDetailPage({
             className="focus-ring timecode inline-flex items-center gap-1.5 text-xs uppercase text-secondary transition hover:text-foreground"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Back to Catalog
+            {t.common.backToCatalog}
           </Link>
-          <ShareButton title={`${release.title} — ${release.artist.name}`} />
+          <ShareButton
+            title={`${release.title} — ${release.artist.name}`}
+            locale={locale}
+          />
         </div>
 
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
@@ -144,7 +152,7 @@ export default async function ReleaseDetailPage({
             {streamingLinks.length > 0 && (
               <div className="mt-6 border border-border bg-background p-5">
                 <p className="timecode text-[11px] uppercase text-accent">
-                  Listen On
+                  {t.music.listenOn}
                 </p>
                 <div className="mt-3 flex flex-col gap-2">
                   {streamingLinks.map((link) => (
@@ -186,7 +194,7 @@ export default async function ReleaseDetailPage({
             </h1>
 
             <p className="mt-3 text-lg font-medium text-secondary">
-              By{" "}
+              {t.common.by}{" "}
               <Link
                 href={`/artists/${release.artist.slug}`}
                 className="focus-ring text-foreground underline decoration-accent underline-offset-4 hover:text-primary/80"
@@ -196,7 +204,7 @@ export default async function ReleaseDetailPage({
               {release.collaborators.length > 0 && (
                 <span>
                   {" "}
-                  with{" "}
+                  {t.common.with}{" "}
                   {release.collaborators.map((c, idx) => (
                     <span key={c.artist.id}>
                       {idx > 0 ? ", " : ""}
@@ -215,15 +223,15 @@ export default async function ReleaseDetailPage({
             <dl className="mt-8 grid grid-cols-2 gap-4 border-y border-border py-5 sm:grid-cols-3">
               <div>
                 <dt className="timecode text-[10px] uppercase text-secondary">
-                  Release Date
+                  {t.music.releaseDate}
                 </dt>
                 <dd className="mt-1 text-sm font-semibold text-foreground">
-                  {formatReleaseDate(release.releaseDate)}
+                  {formatLocalizedDate(release.releaseDate, locale)}
                 </dd>
               </div>
               <div>
                 <dt className="timecode text-[10px] uppercase text-secondary">
-                  Format
+                  {t.music.format}
                 </dt>
                 <dd className="mt-1 text-sm font-semibold text-foreground">
                   {RELEASE_TYPE_LABEL[release.releaseType]}
@@ -231,7 +239,7 @@ export default async function ReleaseDetailPage({
               </div>
               <div>
                 <dt className="timecode text-[10px] uppercase text-secondary">
-                  Label
+                  {t.common.label}
                 </dt>
                 <dd className="mt-1 text-sm font-semibold text-foreground">
                   {settings.siteName}
@@ -242,7 +250,7 @@ export default async function ReleaseDetailPage({
             {release.description && (
               <div className="mt-8">
                 <h2 className="timecode text-xs uppercase text-accent">
-                  Release Notes
+                  {t.music.releaseNotes}
                 </h2>
                 <p className="mt-3 whitespace-pre-line text-[15.5px] leading-relaxed text-secondary">
                   {release.description}
@@ -253,12 +261,12 @@ export default async function ReleaseDetailPage({
             {release.tracklist.length > 0 && (
               <div className="mt-10">
                 <h2 className="timecode text-xs uppercase text-accent">
-                  Tracklist
+                  {t.music.tracklist}
                 </h2>
                 <ol className="mt-3 border border-border">
-                  {release.tracklist.map((t, idx) => (
+                  {release.tracklist.map((tr, idx) => (
                     <li
-                      key={`${t.number}-${idx}`}
+                      key={`${tr.number}-${idx}`}
                       className={`flex items-center justify-between px-4 py-3 text-sm ${
                         idx < release.tracklist.length - 1
                           ? "border-b border-border"
@@ -267,15 +275,15 @@ export default async function ReleaseDetailPage({
                     >
                       <div className="flex items-center gap-4">
                         <span className="timecode text-xs text-secondary">
-                          {String(t.number).padStart(2, "0")}
+                          {String(tr.number).padStart(2, "0")}
                         </span>
                         <span className="font-medium text-foreground">
-                          {t.title}
+                          {tr.title}
                         </span>
                       </div>
-                      {t.duration && (
+                      {tr.duration && (
                         <span className="timecode text-xs text-secondary">
-                          {t.duration}
+                          {tr.duration}
                         </span>
                       )}
                     </li>
@@ -289,7 +297,7 @@ export default async function ReleaseDetailPage({
                 {release.songwriterCredits && (
                   <div>
                     <h2 className="timecode text-[11px] uppercase text-secondary">
-                      Songwriter Credits
+                      {t.music.songwriterCredits}
                     </h2>
                     <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-foreground">
                       {release.songwriterCredits}
@@ -299,7 +307,7 @@ export default async function ReleaseDetailPage({
                 {release.producerCredits && (
                   <div>
                     <h2 className="timecode text-[11px] uppercase text-secondary">
-                      Producer Credits
+                      {t.music.producerCredits}
                     </h2>
                     <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-foreground">
                       {release.producerCredits}

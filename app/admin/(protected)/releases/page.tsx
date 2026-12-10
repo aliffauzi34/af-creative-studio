@@ -42,6 +42,10 @@ export default async function AdminReleasesPage() {
     tracklist: Array.isArray(r.tracklist)
       ? (r.tracklist as { number: number; title: string; duration?: string }[])
       : [],
+    translations:
+      r.translations && typeof r.translations === "object"
+        ? (r.translations as { id?: { description?: string; genre?: string } })
+        : { id: {} },
     featured: r.featured,
     published: r.published,
   }));

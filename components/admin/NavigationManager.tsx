@@ -7,6 +7,7 @@ import { Eye, EyeOff, Loader2, Plus, Trash2 } from "lucide-react";
 export interface NavItemDTO {
   id: string;
   label: string;
+  labelId: string;
   href: string;
   location: "HEADER" | "FOOTER";
   order: number;
@@ -23,6 +24,7 @@ export default function NavigationManager({
   const router = useRouter();
   const [items, setItems] = useState<NavItemDTO[]>(initialItems);
   const [label, setLabel] = useState("");
+  const [labelId, setLabelId] = useState("");
   const [href, setHref] = useState("");
   const [order, setOrder] = useState(initialItems.length + 1);
   const [isPrimaryCta, setIsPrimaryCta] = useState(false);
@@ -49,6 +51,7 @@ export default function NavigationManager({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           label,
+          labelId,
           href,
           location: "HEADER",
           order,
@@ -60,6 +63,7 @@ export default function NavigationManager({
       const data = (await res.json()) as { error?: string };
       if (!res.ok) throw new Error(data.error || "Unable to add nav item");
       setLabel("");
+      setLabelId("");
       setHref("");
       setIsPrimaryCta(false);
       setOpenInNewTab(false);
@@ -112,13 +116,20 @@ export default function NavigationManager({
         <h2 className="font-display text-base font-bold">
           Add Navigation Item
         </h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-5">
           <input
             type="text"
             required
-            placeholder="Label (e.g. Music)"
+            placeholder="Label EN (e.g. Music)"
             value={label}
             onChange={(e) => setLabel(e.target.value)}
+            className="rounded-sm border border-border px-3 py-2 text-sm"
+          />
+          <input
+            type="text"
+            placeholder="Label ID (e.g. Musik)"
+            value={labelId}
+            onChange={(e) => setLabelId(e.target.value)}
             className="rounded-sm border border-border px-3 py-2 text-sm"
           />
           <input
@@ -195,6 +206,11 @@ export default function NavigationManager({
                       <span className="font-semibold text-foreground">
                         {item.label}
                       </span>
+                      {item.labelId && (
+                        <span className="timecode text-[10.5px] text-secondary">
+                          / {item.labelId}
+                        </span>
+                      )}
                       {item.isPrimaryCta && (
                         <span className="timecode rounded-sm bg-primary px-1.5 py-0.5 text-[9.5px] uppercase text-accent">
                           Primary CTA

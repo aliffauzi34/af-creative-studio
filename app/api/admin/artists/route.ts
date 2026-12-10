@@ -84,6 +84,8 @@ export async function POST(req: Request) {
       instagramUrl: parsed.data.instagramUrl,
       tiktokUrl: parsed.data.tiktokUrl,
       otherLinks: parsed.data.otherLinks as unknown as Prisma.InputJsonValue,
+      translations: (parsed.data.translations ??
+        {}) as unknown as Prisma.InputJsonValue,
       featured: parsed.data.featured,
       published: parsed.data.published,
       sortOrder: parsed.data.sortOrder,

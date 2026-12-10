@@ -3,11 +3,14 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import PublicShell from "@/components/PublicShell";
 import { getDistributionPageData } from "@/lib/site-data";
+import { getRequestLocale } from "@/lib/locale";
+import { getMessages } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const page = await getDistributionPageData();
+  const locale = await getRequestLocale();
+  const page = await getDistributionPageData(locale);
   return {
     title: page.metaTitle || "Music Distribution",
     description: page.metaDescription,
@@ -22,7 +25,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function DistributionPage() {
-  const page = await getDistributionPageData();
+  const locale = await getRequestLocale();
+  const t = getMessages(locale);
+  const page = await getDistributionPageData(locale);
   const s = page.sections;
   const headingLines = s.heading.split("\n");
 
@@ -51,7 +56,7 @@ export default async function DistributionPage() {
                 href={s.ctaHref || "/submit"}
                 className="focus-ring inline-flex items-center gap-2 rounded-sm bg-primary px-6 py-3.5 text-sm font-semibold text-background transition hover:bg-primary-ink"
               >
-                {s.ctaLabel || "Submit Your Music"}
+                {s.ctaLabel}
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -78,14 +83,14 @@ export default async function DistributionPage() {
             <div className="mb-10 flex flex-col justify-between gap-4 border-b border-border pb-6 sm:flex-row sm:items-end">
               <div>
                 <p className="timecode text-xs uppercase text-accent">
-                  02:00 — RELEASE PROCESS
+                  {t.distribution.releaseProcessLabel}
                 </p>
                 <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
                   {s.stepsHeading}
                 </h2>
               </div>
               <p className="timecode text-[11px] uppercase text-secondary">
-                5 STAGES // HUMAN REVIEW
+                {t.distribution.stagesBadge}
               </p>
             </div>
 
@@ -119,7 +124,7 @@ export default async function DistributionPage() {
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
               <div className="lg:col-span-5">
                 <p className="timecode text-xs uppercase text-accent">
-                  03:00 — TERMS &amp; CLARITY
+                  {t.distribution.termsLabel}
                 </p>
                 <h2 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
                   {s.termsHeading}
@@ -135,7 +140,7 @@ export default async function DistributionPage() {
                       href={s.ctaHref || "/submit"}
                       className="focus-ring inline-flex items-center gap-2 rounded-sm bg-primary px-6 py-3 text-sm font-semibold text-background transition hover:bg-primary-ink"
                     >
-                      {s.ctaLabel || "Submit Your Music"}
+                      {s.ctaLabel}
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                   </div>

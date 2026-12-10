@@ -1,11 +1,15 @@
 import Link from "next/link";
 import type { WebsiteSettingsData } from "@/lib/defaults";
+import { getMessages, type Locale } from "@/lib/i18n";
 
 export default function Footer({
   settings,
+  locale,
 }: {
   settings: WebsiteSettingsData;
+  locale: Locale;
 }) {
+  const t = getMessages(locale);
   const year = new Date().getUTCFullYear();
   const copyright = settings.footerCopyright.replace("{year}", String(year));
   const lightLogo =
@@ -26,7 +30,10 @@ export default function Footer({
       <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 lg:py-16">
         <div className="grid grid-cols-1 gap-10 border-b border-white/10 pb-12 md:grid-cols-12">
           <div className="md:col-span-5">
-            <Link href="/" className="focus-ring inline-flex items-center gap-3 rounded-sm">
+            <Link
+              href="/"
+              className="focus-ring inline-flex items-center gap-3 rounded-sm"
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={lightLogo}
@@ -49,7 +56,7 @@ export default function Footer({
 
           <div className="md:col-span-3">
             <p className="timecode text-[11px] font-medium uppercase text-accent">
-              Navigation
+              {t.footer.navigation}
             </p>
             <ul className="mt-4 space-y-2.5 text-[13.5px]">
               {settings.footerLinks.map((link, idx) => (
@@ -69,7 +76,7 @@ export default function Footer({
 
           <div className="md:col-span-4">
             <p className="timecode text-[11px] font-medium uppercase text-accent">
-              Label Desk
+              {t.footer.labelDesk}
             </p>
             <div className="mt-4 space-y-2 text-[13.5px] text-white/75">
               {settings.contactEmail && (
@@ -92,7 +99,7 @@ export default function Footer({
             {socialItems.length > 0 && (
               <div className="mt-6">
                 <p className="timecode text-[11px] uppercase text-white/45">
-                  Channels
+                  {t.footer.channels}
                 </p>
                 <div className="mt-2.5 flex flex-wrap gap-3">
                   {socialItems.map((s) => (

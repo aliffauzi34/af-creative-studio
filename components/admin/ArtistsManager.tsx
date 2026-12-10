@@ -29,6 +29,13 @@ export interface AdminArtistItem {
   instagramUrl: string;
   tiktokUrl: string;
   otherLinks: { label: string; url: string }[];
+  translations?: {
+    id?: {
+      biography?: string;
+      genre?: string;
+      country?: string;
+    };
+  };
   featured: boolean;
   published: boolean;
   sortOrder: number;
@@ -48,6 +55,7 @@ const EMPTY_ARTIST = (): Omit<AdminArtistItem, "id" | "releaseCount"> => ({
   instagramUrl: "",
   tiktokUrl: "",
   otherLinks: [],
+  translations: { id: { biography: "", genre: "", country: "" } },
   featured: false,
   published: true,
   sortOrder: 0,
@@ -90,6 +98,13 @@ export default function ArtistsManager({
       instagramUrl: a.instagramUrl,
       tiktokUrl: a.tiktokUrl,
       otherLinks: a.otherLinks || [],
+      translations: {
+        id: {
+          biography: a.translations?.id?.biography || "",
+          genre: a.translations?.id?.genre || "",
+          country: a.translations?.id?.country || "",
+        },
+      },
       featured: a.featured,
       published: a.published,
       sortOrder: a.sortOrder,
@@ -307,7 +322,7 @@ export default function ArtistsManager({
 
             <div className="sm:col-span-2">
               <label className="timecode block text-[11px] uppercase text-secondary">
-                Biography
+                Biography (EN)
               </label>
               <textarea
                 rows={4}
@@ -315,6 +330,30 @@ export default function ArtistsManager({
                 onChange={(e) =>
                   setForm({ ...form, biography: e.target.value })
                 }
+                className="mt-1 w-full rounded-sm border border-border px-3 py-2 text-sm"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="timecode block text-[11px] uppercase text-secondary">
+                Biography (Indonesian / ID — Optional)
+              </label>
+              <textarea
+                rows={3}
+                value={form.translations?.id?.biography || ""}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    translations: {
+                      ...form.translations,
+                      id: {
+                        ...form.translations?.id,
+                        biography: e.target.value,
+                      },
+                    },
+                  })
+                }
+                placeholder="Terjemahan biografi artis dalam Bahasa Indonesia"
                 className="mt-1 w-full rounded-sm border border-border px-3 py-2 text-sm"
               />
             </div>

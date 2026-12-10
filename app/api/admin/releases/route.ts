@@ -114,6 +114,8 @@ export async function POST(req: Request) {
       otherStreamingLinks:
         parsed.data.otherStreamingLinks as unknown as Prisma.InputJsonValue,
       tracklist: parsed.data.tracklist as unknown as Prisma.InputJsonValue,
+      translations: (parsed.data.translations ??
+        {}) as unknown as Prisma.InputJsonValue,
       featured: parsed.data.featured,
       published: parsed.data.published,
       collaborators:

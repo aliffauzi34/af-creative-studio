@@ -18,6 +18,14 @@ type PageBundle<T> = {
   metaDescription: string;
   ogImageUrl: string;
   sections: T;
+  translations?: {
+    id?: {
+      title?: string;
+      metaTitle?: string;
+      metaDescription?: string;
+      sections?: Record<string, unknown>;
+    };
+  };
 };
 
 export default function PagesEditorForm({
@@ -86,6 +94,7 @@ export default function PagesEditorForm({
           metaDescription: current.metaDescription,
           ogImageUrl: current.ogImageUrl,
           sections: current.sections,
+          translations: current.translations ?? {},
         }),
       });
 
@@ -798,6 +807,123 @@ export default function PagesEditorForm({
           })()}
         </div>
       )}
+
+      {/* Indonesian (ID) Optional Page Translations */}
+      {(() => {
+        const currentBundle =
+          activeTab === "about"
+            ? about
+            : activeTab === "distribution"
+              ? distribution
+              : activeTab === "contact"
+                ? contact
+                : activeTab === "music"
+                  ? music
+                  : activeTab === "artists"
+                    ? artists
+                    : submit;
+
+        const updateCurrentIdSection = (key: string, value: string) => {
+          const patch = <T,>(bundle: PageBundle<T>): PageBundle<T> => ({
+            ...bundle,
+            translations: {
+              ...(bundle.translations || {}),
+              id: {
+                ...(bundle.translations?.id || {}),
+                sections: {
+                  ...(bundle.translations?.id?.sections || {}),
+                  [key]: value,
+                },
+              },
+            },
+          });
+
+          if (activeTab === "about") setAbout(patch(about));
+          else if (activeTab === "distribution") setDistribution(patch(distribution));
+          else if (activeTab === "contact") setContact(patch(contact));
+          else if (activeTab === "music") setMusic(patch(music));
+          else if (activeTab === "artists") setArtists(patch(artists));
+          else setSubmit(patch(submit));
+        };
+
+        const idSecs = (currentBundle.translations?.id?.sections ||
+          {}) as Record<string, unknown>;
+        const strFields: [string, string, boolean][] =
+          activeTab === "about"
+            ? [
+                ["label", "Label (ID)", false],
+                ["heading", "Heading (ID)", true],
+                ["intro", "Intro (ID)", true],
+                ["storyHeading", "Story Heading (ID)", false],
+                ["storyBody", "Story Body (ID)", true],
+                ["ctaLabel", "CTA Label (ID)", false],
+              ]
+            : activeTab === "distribution"
+              ? [
+                  ["label", "Label (ID)", false],
+                  ["heading", "Heading (ID)", true],
+                  ["intro", "Intro (ID)", true],
+                  ["stepsHeading", "Workflow Heading (ID)", false],
+                  ["termsHeading", "Terms Heading (ID)", false],
+                  ["termsBody", "Terms Body (ID)", true],
+                  ["ctaLabel", "CTA Label (ID)", false],
+                ]
+              : activeTab === "contact"
+                ? [
+                    ["label", "Label (ID)", false],
+                    ["heading", "Heading (ID)", true],
+                    ["intro", "Intro (ID)", true],
+                    ["officeHoursNote", "Guidance Note (ID)", true],
+                    ["ctaLabel", "CTA Label (ID)", false],
+                  ]
+                : [
+                    ["label", "Label (ID)", false],
+                    ["heading", "Heading (ID)", false],
+                    ["description", "Description (ID)", true],
+                    ["ctaLabel", "CTA Label (ID)", false],
+                  ];
+
+        return (
+          <div className="space-y-4 border border-border bg-background p-6">
+            <div>
+              <p className="timecode text-xs uppercase text-accent">
+                INDONESIAN (ID) OVERRIDES FOR /{activeTab}
+              </p>
+              <p className="mt-1 text-xs text-secondary">
+                Optional Indonesian copy overrides. Blank fields use the
+                built-in Indonesian translations automatically.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {strFields.map(([key, lbl, multiline]) => {
+                const val = typeof idSecs[key] === "string" ? (idSecs[key] as string) : "";
+                return (
+                  <div key={key} className={multiline ? "sm:col-span-2" : ""}>
+                    <label className="timecode block text-[11px] uppercase text-secondary">
+                      {lbl}
+                    </label>
+                    {multiline ? (
+                      <textarea
+                        rows={2}
+                        value={val}
+                        onChange={(e) => updateCurrentIdSection(key, e.target.value)}
+                        className="mt-1 w-full rounded-sm border border-border px-3 py-2 text-sm"
+                      />
+                    ) : (
+                      <input
+                        type="text"
+                        value={val}
+                        onChange={(e) => updateCurrentIdSection(key, e.target.value)}
+                        className="mt-1 w-full rounded-sm border border-border px-3 py-2 text-sm"
+                      />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })()}
     </form>
   );
 }

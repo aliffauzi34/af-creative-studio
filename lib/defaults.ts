@@ -20,6 +20,20 @@ export interface StreamingLink {
   url: string;
 }
 
+export interface WebsiteSettingsIdTranslation {
+  tagline?: string;
+  description?: string;
+  heroLabel?: string;
+  heroTitle?: string;
+  heroDescription?: string;
+  heroPrimaryCtaLabel?: string;
+  heroSecondaryCtaLabel?: string;
+  footerDescription?: string;
+  footerCopyright?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+}
+
 export interface WebsiteSettingsData {
   id: string;
   siteName: string;
@@ -56,11 +70,15 @@ export interface WebsiteSettingsData {
   seoDescription: string;
   seoKeywords: string;
   canonicalBaseUrl: string;
+  translations?: {
+    id?: WebsiteSettingsIdTranslation;
+  };
 }
 
 export interface NavigationItemData {
   id: string;
   label: string;
+  labelId?: string;
   href: string;
   location: "HEADER" | "FOOTER";
   order: number;
@@ -446,5 +464,275 @@ export const DEFAULT_PAGES_MAP: Record<
     metaDescription:
       "Submit your music release privately to AF Creative Studio for label review and distribution consideration.",
     sections: DEFAULT_SUBMIT_SECTIONS,
+  },
+};
+
+export const DEFAULT_WEBSITE_SETTINGS_ID: WebsiteSettingsIdTranslation = {
+  tagline: "Musik Independen. Visi Kreatif.",
+  description:
+    "AF Creative Studio adalah label rekaman independen yang berfokus pada perilisan musik, pengembangan artis independen, peluang distribusi musik, dan arah kreatif di industri musik.",
+  heroLabel: "00:00 — AF CREATIVE STUDIO",
+  heroTitle: "Musik Independen.\nVisi Kreatif.",
+  heroDescription:
+    "Label rekaman independen dan platform distribusi musik yang bekerja bersama para artis untuk membawa karya mereka ke dunia.",
+  heroPrimaryCtaLabel: "Jelajahi Musik",
+  heroSecondaryCtaLabel: "Kirim Musikmu",
+  footerDescription:
+    "Label rekaman independen yang berfokus pada perilisan musik terarah, kolaborasi artis, dan pengembangan kreatif.",
+  footerCopyright: "© {year} AF Creative Studio. Hak cipta dilindungi.",
+  seoTitle:
+    "AF Creative Studio — Label Rekaman Independen & Distribusi Musik",
+  seoDescription:
+    "AF Creative Studio adalah label rekaman independen yang berfokus pada rilisan musik, artis independen, peluang distribusi musik, dan pengembangan kreatif.",
+};
+
+export const DEFAULT_NAV_LABELS_ID: Record<string, string> = {
+  "/": "Beranda",
+  "/music": "Musik",
+  "/artists": "Artis",
+  "/distribution": "Distribusi",
+  "/about": "Tentang",
+  "/contact": "Kontak",
+  "/submit": "Kirim Musikmu",
+  "/privacy": "Privasi",
+  Home: "Beranda",
+  Music: "Musik",
+  Artists: "Artis",
+  Distribution: "Distribusi",
+  About: "Tentang",
+  Contact: "Kontak",
+  "Submit Your Music": "Kirim Musikmu",
+  Privacy: "Privasi",
+};
+
+export const DEFAULT_HOME_SECTIONS_ID: HomeSectionsContent = {
+  releasesLabel: "01:00 — RILISAN TERBARU",
+  releasesHeading: "Musik yang Layak Ditemukan.",
+  releasesDescription:
+    "Single, EP, dan album terkurasi yang dirilis melalui kolaborasi bersama artis independen.",
+  releasesCtaLabel: "Lihat Semua Rilisan",
+  releasesVisible: true,
+  artistsLabel: "02:00 — ARTIS KAMI",
+  artistsHeading: "Artis Independen.\nKarakter Suara Berbeda.",
+  artistsDescription:
+    "Artis yang berkolaborasi bersama AF Creative Studio dalam persiapan rilis, presentasi, dan distribusi musik.",
+  artistsVisible: true,
+  distributionLabel: "03:00 — DISTRIBUSI MUSIK",
+  distributionHeading: "Musikmu Layak Didengar.",
+  distributionDescription:
+    "Punya karya yang siap dirilis? AF Creative Studio menerima pengiriman musik dari artis independen yang tertarik berkolaborasi dengan label kami.",
+  distributionProcessSummary:
+    "Setiap karya yang masuk melewati peninjauan terstruktur mencakup kualitas audio, kesiapan artwork, verifikasi hak, dan penjadwalan rilis. Seluruh pengiriman dinilai berdasarkan kecocokan kreatif dan kesiapan rilisan—bukan proses otomatis ataupun jaminan persetujuan.",
+  distributionCtaLabel: "Kirim Musikmu",
+  distributionCtaHref: "/submit",
+  distributionVisible: true,
+  aboutLabel: "04:00 — TENTANG AF CREATIVE STUDIO",
+  aboutHeading: "Dibangun dari Musik.\nDigerakkan oleh Visi Kreatif.",
+  aboutBody:
+    "AF Creative Studio adalah label rekaman independen yang berdedikasi pada eksekusi perilisan yang matang, kolaborasi artis, serta penyajian visual dan sonik yang disiplin. Kami bekerja dekat bersama musisi independen yang menginginkan setiap rilisannya dipersiapkan secara profesional.",
+  aboutImageUrl: "",
+  aboutCtaLabel: "Pelajari Pendekatan Kami",
+  aboutCtaHref: "/about",
+  aboutVisible: true,
+  finalCtaHeading: "Siap Merilis Musikmu?",
+  finalCtaDescription:
+    "Mulai perjalanan rilisan berikutnya bersama AF Creative Studio.",
+  finalCtaLabel: "Kirim Musikmu",
+  finalCtaHref: "/submit",
+  finalCtaVisible: true,
+};
+
+export const DEFAULT_DISTRIBUTION_SECTIONS_ID: DistributionPageSections = {
+  label: "01:00 — DISTRIBUSI MUSIK",
+  heading: "Musikmu. Visimu.\nLabel Kami.",
+  intro:
+    "AF Creative Studio bermitra dengan artis independen dalam persiapan rilisan dan koordinasi distribusi musik. Setiap proyek ditinjau secara cermat sebelum memasuki tahap penjadwalan.",
+  imageUrl: "",
+  stepsHeading: "Bagaimana Alur Rilis Bekerja",
+  steps: [
+    {
+      step: "01",
+      title: "Kirim Musikmu",
+      description:
+        "Artis mengirimkan master audio, cover artwork, metadata rilisan, serta informasi kepemilikan hak melalui portal pengiriman privat.",
+    },
+    {
+      step: "02",
+      title: "Peninjauan",
+      description:
+        "AF Creative Studio meninjau karya berdasarkan kesesuaian musikal, kualitas rekaman, kelengkapan kredit, dan kejelasan hak.",
+    },
+    {
+      step: "03",
+      title: "Persiapan Rilisan",
+      description:
+        "Pengiriman yang disetujui masuk ke tahap verifikasi metadata, penyesuaian artwork, konfirmasi hak, dan penyiapan materi rilis.",
+    },
+    {
+      step: "04",
+      title: "Penjadwalan Rilis",
+      description:
+        "Tanggal target dan lini masa peluncuran dikoordinasikan secara langsung bersama artis.",
+    },
+    {
+      step: "05",
+      title: "Distribusi",
+      description:
+        "Rilisan dipersiapkan dan disalurkan sesuai perjanjian distribusi tertulis yang disepakati antara label dan artis.",
+    },
+  ],
+  termsHeading: "Kolaborasi & Ketentuan Komersial",
+  termsBody:
+    "Skema distribusi, cakupan hak, dan ketentuan komersial dibahas dan disepakati secara tertulis setelah pengiriman disetujui. Mengirimkan musik untuk ditinjau tidak menjamin persetujuan rilis, penempatan playlist, atau hasil streaming tertentu.",
+  ctaLabel: "Kirim Musikmu",
+  ctaHref: "/submit",
+  showSteps: true,
+  showTerms: true,
+};
+
+export const DEFAULT_ABOUT_SECTIONS_ID: AboutPageSections = {
+  label: "01:00 — TENTANG LABEL",
+  heading: "Dibangun dari Musik.\nDigerakkan oleh Visi Kreatif.",
+  intro:
+    "AF Creative Studio adalah label rekaman independen yang berfokus pada rilisan musik, artis independen, peluang distribusi musik, serta pengembangan kreatif di industri musik.",
+  storyHeading: "Perspektif Kami",
+  storyBody:
+    "Musik independen berkembang kuat ketika penulisan lagu yang jujur bertemu dengan eksekusi perilisan yang terarah. AF Creative Studio bekerja bersama artis yang peduli pada kualitas suara, identitas visual artwork, dan dokumentasi kredit setiap karya.\n\nAlih-alih mengejar kuantitas unggahan massal, kami mengutamakan kejelasan kredit, arah visual yang terkurasi, serta kolaborasi langsung yang transparan bersama setiap artis.",
+  imageUrl: "",
+  focusHeading: "Fokus Utama Kami",
+  focusBody:
+    "Empat pilar utama yang menjadi landasan kerja AF Creative Studio dalam mendukung rilisan independen.",
+  pillars: [
+    {
+      code: "01",
+      title: "Kurasi Rilisan",
+      description:
+        "Peninjauan dan seleksi single, EP, serta album dari artis independen secara cermat.",
+    },
+    {
+      code: "02",
+      title: "Presentasi Artis",
+      description:
+        "Identitas visual yang konsisten, profil artis editorial, dan dokumentasi rilisan yang lengkap.",
+    },
+    {
+      code: "03",
+      title: "Persiapan Distribusi",
+      description:
+        "Penyiapan master audio, artwork, kredit, dan metadata secara terstruktur sebelum perilisan.",
+    },
+    {
+      code: "04",
+      title: "Pengembangan Kreatif",
+      description:
+        "Arahan kreatif kolaboratif yang selaras dengan karakter sonik dan tujuan rilisan artis.",
+    },
+  ],
+  ctaLabel: "Kirim Musikmu",
+  ctaHref: "/submit",
+  showFocus: true,
+};
+
+export const DEFAULT_CONTACT_SECTIONS_ID: ContactPageSections = {
+  label: "01:00 — KONTAK",
+  heading: "Terhubung dengan\nAF Creative Studio.",
+  intro:
+    "Untuk pertanyaan artis, informasi rilisan, kebutuhan pers, atau korespondensi umum label, hubungi kami melalui email atau formulir di bawah ini. Pengiriman demo atau master musik wajib dilakukan melalui portal Kirim Musikmu.",
+  imageUrl: "",
+  officeHoursNote:
+    "Mohon tunggu beberapa hari kerja untuk balasan pesan. Demo musik harus dikirim melalui /submit agar file audio dan informasi hak ditangani secara privat.",
+  ctaLabel: "Kirim Musikmu",
+  ctaHref: "/submit",
+  showForm: true,
+};
+
+export const DEFAULT_MUSIC_SECTIONS_ID: CatalogPageSections = {
+  label: "01:00 — KATALOG",
+  heading: "Katalog Rilisan Musik.",
+  description:
+    "Jelajahi single, EP, dan album yang diterbitkan di bawah AF Creative Studio.",
+  emptyTitle: "Rilisan Katalog Segera Hadir",
+  emptyDescription:
+    "Rilisan terpublikasi yang ditambahkan melalui CMS katalog label AF Creative Studio akan muncul di sini.",
+  ctaLabel: "Kirim Musikmu",
+  ctaHref: "/submit",
+};
+
+export const DEFAULT_ARTISTS_SECTIONS_ID: CatalogPageSections = {
+  label: "01:00 — ROSTER",
+  heading: "Artis Independen.",
+  description:
+    "Para artis yang berkolaborasi dengan AF Creative Studio dalam perilisan karya dan pengembangan kreatif.",
+  emptyTitle: "Profil Artis Segera Hadir",
+  emptyDescription:
+    "Profil artis yang dipublikasikan melalui CMS label akan ditampilkan di sini.",
+  ctaLabel: "Kirim Musikmu",
+  ctaHref: "/submit",
+};
+
+export const DEFAULT_SUBMIT_SECTIONS_ID: CatalogPageSections = {
+  label: "01:00 — PENGIRIMAN KARYA",
+  heading: "Kirim Musikmu.",
+  description:
+    "Kirimkan master rekaman yang belum dirilis, artwork, kredit lengkap, dan konfirmasi hak untuk ditinjau secara privat oleh AF Creative Studio.",
+  emptyTitle: "",
+  emptyDescription: "",
+  ctaLabel: "Baca Alur Distribusi",
+  ctaHref: "/distribution",
+};
+
+export const DEFAULT_PAGES_MAP_ID: Record<
+  string,
+  { title: string; metaTitle: string; metaDescription: string; sections: unknown }
+> = {
+  home: {
+    title: "Beranda",
+    metaTitle:
+      "AF Creative Studio — Label Rekaman Independen & Distribusi Musik",
+    metaDescription:
+      "AF Creative Studio adalah label rekaman independen yang berfokus pada rilisan musik, artis independen, peluang distribusi musik, dan pengembangan kreatif.",
+    sections: DEFAULT_HOME_SECTIONS_ID,
+  },
+  about: {
+    title: "Tentang",
+    metaTitle: "Tentang — AF Creative Studio",
+    metaDescription:
+      "Kenali AF Creative Studio, label rekaman independen yang berdedikasi pada perilisan musik, presentasi artis, dan arah kreatif.",
+    sections: DEFAULT_ABOUT_SECTIONS_ID,
+  },
+  distribution: {
+    title: "Distribusi Musik",
+    metaTitle: "Distribusi Musik — AF Creative Studio",
+    metaDescription:
+      "Pelajari bagaimana AF Creative Studio meninjau karya, menyiapkan rilisan, mengatur jadwal rilis, dan mengelola distribusi musik.",
+    sections: DEFAULT_DISTRIBUTION_SECTIONS_ID,
+  },
+  contact: {
+    title: "Kontak",
+    metaTitle: "Kontak — AF Creative Studio",
+    metaDescription:
+      "Hubungi AF Creative Studio untuk pertanyaan artis, kerja sama label, dan korespondensi musik.",
+    sections: DEFAULT_CONTACT_SECTIONS_ID,
+  },
+  music: {
+    title: "Katalog Musik",
+    metaTitle: "Katalog Musik — AF Creative Studio",
+    metaDescription:
+      "Jelajahi single, EP, dan album dari artis independen di AF Creative Studio.",
+    sections: DEFAULT_MUSIC_SECTIONS_ID,
+  },
+  artists: {
+    title: "Artis",
+    metaTitle: "Artis — AF Creative Studio",
+    metaDescription:
+      "Temukan para artis independen yang berkolaborasi bersama AF Creative Studio.",
+    sections: DEFAULT_ARTISTS_SECTIONS_ID,
+  },
+  submit: {
+    title: "Kirim Musikmu",
+    metaTitle: "Kirim Musikmu — AF Creative Studio",
+    metaDescription:
+      "Kirimkan rilisan musik Anda secara privat kepada AF Creative Studio untuk peninjauan label dan peluang distribusi.",
+    sections: DEFAULT_SUBMIT_SECTIONS_ID,
   },
 };

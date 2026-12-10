@@ -3,19 +3,23 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Search, X } from "lucide-react";
+import { getMessages, type Locale } from "@/lib/i18n";
 
 export default function MusicFilters({
   genres,
   years,
   artists,
+  locale = "en",
 }: {
   genres: string[];
   years: string[];
   artists: { name: string; slug: string }[];
+  locale?: Locale;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
+  const t = getMessages(locale);
 
   const currentType = searchParams.get("type") || "";
   const currentGenre = searchParams.get("genre") || "";
@@ -47,10 +51,10 @@ export default function MusicFilters({
   );
 
   const types = [
-    { value: "", label: "All Formats" },
-    { value: "SINGLE", label: "Single" },
-    { value: "EP", label: "EP" },
-    { value: "ALBUM", label: "Album" },
+    { value: "", label: t.music.allFormats },
+    { value: "SINGLE", label: t.music.single },
+    { value: "EP", label: t.music.ep },
+    { value: "ALBUM", label: t.music.album },
   ];
 
   return (
@@ -58,20 +62,20 @@ export default function MusicFilters({
       <div className="mx-auto max-w-6xl space-y-4 px-5 sm:px-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Release format filter">
-            {types.map((t) => {
-              const active = currentType === t.value;
+            {types.map((item) => {
+              const active = currentType === item.value;
               return (
                 <button
-                  key={t.value || "all"}
+                  key={item.value || "all"}
                   type="button"
-                  onClick={() => updateParams({ type: t.value })}
+                  onClick={() => updateParams({ type: item.value })}
                   className={`focus-ring rounded-sm px-3.5 py-1.5 text-[12.5px] font-medium transition ${
                     active
                       ? "bg-primary text-background"
                       : "border border-border bg-background text-foreground/75 hover:border-foreground/40 hover:text-foreground"
                   }`}
                 >
-                  {t.label}
+                  {item.label}
                 </button>
               );
             })}
@@ -87,7 +91,7 @@ export default function MusicFilters({
                 type="search"
                 value={queryInput}
                 onChange={(e) => setQueryInput(e.target.value)}
-                placeholder="Search title, artist, genre..."
+                placeholder={t.music.searchPlaceholder}
                 className="focus-ring w-full rounded-sm border border-border bg-background py-1.5 pl-8 pr-3 text-[13px] text-foreground placeholder:text-secondary/70"
               />
             </div>
@@ -95,19 +99,19 @@ export default function MusicFilters({
               type="submit"
               className="focus-ring rounded-sm border border-border bg-background px-3 py-1.5 text-[12.5px] font-medium text-foreground transition hover:border-foreground"
             >
-              Search
+              {t.music.searchButton}
             </button>
           </form>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           <select
-            aria-label="Filter by genre"
+            aria-label={t.music.allGenres}
             value={currentGenre}
             onChange={(e) => updateParams({ genre: e.target.value })}
             className="focus-ring rounded-sm border border-border bg-background px-3 py-1.5 text-[12.5px] text-foreground"
           >
-            <option value="">All Genres</option>
+            <option value="">{t.music.allGenres}</option>
             {genres.map((g) => (
               <option key={g} value={g}>
                 {g}
@@ -116,12 +120,12 @@ export default function MusicFilters({
           </select>
 
           <select
-            aria-label="Filter by artist"
+            aria-label={t.music.allArtists}
             value={currentArtist}
             onChange={(e) => updateParams({ artist: e.target.value })}
             className="focus-ring rounded-sm border border-border bg-background px-3 py-1.5 text-[12.5px] text-foreground"
           >
-            <option value="">All Artists</option>
+            <option value="">{t.music.allArtists}</option>
             {artists.map((a) => (
               <option key={a.slug} value={a.slug}>
                 {a.name}
@@ -130,12 +134,12 @@ export default function MusicFilters({
           </select>
 
           <select
-            aria-label="Filter by release year"
+            aria-label={t.music.allYears}
             value={currentYear}
             onChange={(e) => updateParams({ year: e.target.value })}
             className="focus-ring rounded-sm border border-border bg-background px-3 py-1.5 text-[12.5px] text-foreground"
           >
-            <option value="">All Years</option>
+            <option value="">{t.music.allYears}</option>
             {years.map((y) => (
               <option key={y} value={y}>
                 {y}
@@ -153,13 +157,13 @@ export default function MusicFilters({
               className="focus-ring inline-flex items-center gap-1 rounded-sm px-2.5 py-1.5 text-[12px] font-medium text-secondary transition hover:text-foreground"
             >
               <X className="h-3.5 w-3.5" />
-              Reset filters
+              {t.music.resetFilters}
             </button>
           )}
 
           {isPending && (
             <span className="timecode text-[11px] uppercase text-secondary">
-              Updating...
+              {t.music.updating}
             </span>
           )}
         </div>

@@ -78,6 +78,7 @@ export async function PUT(req: Request) {
       seoDescription: d.seoDescription,
       seoKeywords: d.seoKeywords,
       canonicalBaseUrl: d.canonicalBaseUrl || "https://www.afcreative.my.id",
+      translations: (d.translations ?? {}) as unknown as Prisma.InputJsonValue,
     },
     create: {
       id: "default",
@@ -115,6 +116,7 @@ export async function PUT(req: Request) {
       seoDescription: d.seoDescription,
       seoKeywords: d.seoKeywords,
       canonicalBaseUrl: d.canonicalBaseUrl || "https://www.afcreative.my.id",
+      translations: (d.translations ?? {}) as unknown as Prisma.InputJsonValue,
     },
   });
 

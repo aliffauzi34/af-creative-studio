@@ -35,6 +35,12 @@ export interface AdminReleaseItem {
   youtubeUrl: string;
   otherStreamingLinks: { platform: string; url: string }[];
   tracklist: { number: number; title: string; duration?: string }[];
+  translations?: {
+    id?: {
+      description?: string;
+      genre?: string;
+    };
+  };
   featured: boolean;
   published: boolean;
 }
@@ -57,6 +63,7 @@ const EMPTY_RELEASE = (defaultArtistId: string) => ({
   youtubeUrl: "",
   otherStreamingLinks: [] as { platform: string; url: string }[],
   tracklist: [] as { number: number; title: string; duration?: string }[],
+  translations: { id: { description: "", genre: "" } },
   featured: false,
   published: true,
 });
@@ -109,6 +116,12 @@ export default function ReleasesManager({
       youtubeUrl: r.youtubeUrl,
       otherStreamingLinks: r.otherStreamingLinks || [],
       tracklist: r.tracklist || [],
+      translations: {
+        id: {
+          description: r.translations?.id?.description || "",
+          genre: r.translations?.id?.genre || "",
+        },
+      },
       featured: r.featured,
       published: r.published,
     });
@@ -449,7 +462,7 @@ export default function ReleasesManager({
 
             <div className="sm:col-span-2">
               <label className="timecode block text-[11px] uppercase text-secondary">
-                Description / Release Notes
+                Description / Release Notes (EN)
               </label>
               <textarea
                 rows={3}
@@ -457,6 +470,30 @@ export default function ReleasesManager({
                 onChange={(e) =>
                   setForm({ ...form, description: e.target.value })
                 }
+                className="mt-1 w-full rounded-sm border border-border px-3 py-2 text-sm"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="timecode block text-[11px] uppercase text-secondary">
+                Description / Release Notes (Indonesian / ID — Optional)
+              </label>
+              <textarea
+                rows={2}
+                value={form.translations?.id?.description || ""}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    translations: {
+                      ...form.translations,
+                      id: {
+                        ...form.translations?.id,
+                        description: e.target.value,
+                      },
+                    },
+                  })
+                }
+                placeholder="Catatan rilisan dalam Bahasa Indonesia"
                 className="mt-1 w-full rounded-sm border border-border px-3 py-2 text-sm"
               />
             </div>

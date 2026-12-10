@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { PublicReleaseDTO } from "@/lib/site-data";
-import { formatReleaseDate } from "@/lib/slug";
+import { formatLocalizedDate, getMessages, type Locale } from "@/lib/i18n";
 import ArtworkPlaceholder from "@/components/ArtworkPlaceholder";
 
 const RELEASE_TYPE_LABEL: Record<string, string> = {
@@ -14,11 +14,15 @@ export default function ReleaseCard({
   release,
   logoUrl,
   featuredLayout = false,
+  locale = "en",
 }: {
   release: PublicReleaseDTO;
   logoUrl?: string;
   featuredLayout?: boolean;
+  locale?: Locale;
 }) {
+  const t = getMessages(locale);
+
   const streamingLinks = [
     release.spotifyUrl ? { label: "Spotify", url: release.spotifyUrl } : null,
     release.appleMusicUrl
@@ -79,7 +83,7 @@ export default function ReleaseCard({
               dateTime={new Date(release.releaseDate).toISOString()}
               className="timecode text-[11px] text-secondary"
             >
-              {formatReleaseDate(release.releaseDate)}
+              {formatLocalizedDate(release.releaseDate, locale)}
             </time>
           </div>
 
@@ -106,7 +110,7 @@ export default function ReleaseCard({
             {release.collaborators.length > 0 && (
               <span className="text-secondary/80">
                 {" "}
-                feat.{" "}
+                {t.common.feat}{" "}
                 {release.collaborators.map((c, idx) => (
                   <span key={c.artist.id}>
                     {idx > 0 ? ", " : ""}
@@ -149,7 +153,7 @@ export default function ReleaseCard({
             href={`/music/${release.slug}`}
             className="focus-ring timecode inline-flex items-center gap-1 text-[11px] font-medium uppercase text-foreground transition hover:text-accent"
           >
-            Details
+            {t.common.details}
             <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
         </div>

@@ -9,6 +9,8 @@ import {
   getPublishedArtistBySlug,
   getWebsiteSettings,
 } from "@/lib/site-data";
+import { getRequestLocale } from "@/lib/locale";
+import { getMessages } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +20,8 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const data = await getPublishedArtistBySlug(slug);
+  const locale = await getRequestLocale();
+  const data = await getPublishedArtistBySlug(slug, locale);
   if (!data) {
     return { title: "Artist Not Found" };
   }
@@ -26,7 +29,7 @@ export async function generateMetadata({
   const { artist } = data;
   const description =
     artist.biography?.slice(0, 160) ||
-    `${artist.name} — independent artist featured on AF Creative Studio.`;
+    `${artist.name} — AF Creative Studio.`;
 
   return {
     title: artist.name,
@@ -49,9 +52,12 @@ export default async function ArtistDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const locale = await getRequestLocale();
+  const t = getMessages(locale);
+
   const [data, settings] = await Promise.all([
-    getPublishedArtistBySlug(slug),
-    getWebsiteSettings(),
+    getPublishedArtistBySlug(slug, locale),
+    getWebsiteSettings(locale),
   ]);
 
   if (!data) {
@@ -99,7 +105,7 @@ export default async function ArtistDetailPage({
             className="focus-ring timecode inline-flex items-center gap-1.5 text-xs uppercase text-secondary transition hover:text-foreground"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            All Artists
+            {t.common.allArtists}
           </Link>
         </div>
 
@@ -148,7 +154,7 @@ export default async function ArtistDetailPage({
             {artist.biography ? (
               <div className="mt-6">
                 <h2 className="timecode text-xs uppercase text-accent">
-                  Biography
+                  {t.artists.biography}
                 </h2>
                 <p className="mt-3 whitespace-pre-line text-[15.5px] leading-relaxed text-secondary">
                   {artist.biography}
@@ -156,7 +162,7 @@ export default async function ArtistDetailPage({
               </div>
             ) : (
               <p className="mt-6 text-[15px] text-secondary">
-                Artist profile managed by {settings.siteName}.
+                {t.artists.fallbackBioPrefix} {settings.siteName}.
               </p>
             )}
 
@@ -165,7 +171,7 @@ export default async function ArtistDetailPage({
                 {streamingLinks.length > 0 && (
                   <div>
                     <h2 className="timecode text-[11px] uppercase text-secondary">
-                      Streaming Platforms
+                      {t.artists.streamingPlatforms}
                     </h2>
                     <div className="mt-3 flex flex-wrap gap-2">
                       {streamingLinks.map((l) => (
@@ -187,7 +193,7 @@ export default async function ArtistDetailPage({
                 {socialLinks.length > 0 && (
                   <div>
                     <h2 className="timecode text-[11px] uppercase text-secondary">
-                      Social Channels
+                      {t.artists.socialChannels}
                     </h2>
                     <div className="mt-3 flex flex-wrap gap-2">
                       {socialLinks.map((l) => (
@@ -214,17 +220,17 @@ export default async function ArtistDetailPage({
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="timecode text-xs uppercase text-accent">
-                Discography
+                {t.artists.discography}
               </p>
               <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-                Releases by {artist.name}
+                {t.artists.releasesBy} {artist.name}
               </h2>
             </div>
             <Link
               href="/music"
               className="focus-ring timecode text-xs uppercase text-secondary hover:text-foreground"
             >
-              Full Catalog
+              {t.common.fullCatalog}
             </Link>
           </div>
 
@@ -235,12 +241,13 @@ export default async function ArtistDetailPage({
                   key={release.id}
                   release={release}
                   logoUrl={logoUrl}
+                  locale={locale}
                 />
               ))}
             </div>
           ) : (
             <div className="mt-8 border border-border bg-muted/40 p-8 text-sm text-secondary">
-              No published releases linked to this artist yet.
+              {t.artists.noReleasesLinked}
             </div>
           )}
         </section>

@@ -1,15 +1,20 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { PublicArtistDTO } from "@/lib/site-data";
+import { getMessages, type Locale } from "@/lib/i18n";
 import ArtworkPlaceholder from "@/components/ArtworkPlaceholder";
 
 export default function ArtistCard({
   artist,
   logoUrl,
+  locale = "en",
 }: {
   artist: PublicArtistDTO;
   logoUrl?: string;
+  locale?: Locale;
 }) {
+  const t = getMessages(locale);
+
   const links = [
     artist.spotifyUrl ? { label: "Spotify", url: artist.spotifyUrl } : null,
     artist.appleMusicUrl
@@ -54,7 +59,7 @@ export default function ArtistCard({
         <div>
           <div className="flex items-center justify-between gap-2">
             <span className="timecode text-[10.5px] uppercase text-secondary">
-              {artist.genre || "Independent Artist"}
+              {artist.genre || t.common.independentArtist}
             </span>
             {artist.country && (
               <span className="timecode text-[10.5px] uppercase text-secondary/75">
@@ -98,7 +103,7 @@ export default function ArtistCard({
             href={`/artists/${artist.slug}`}
             className="focus-ring timecode inline-flex items-center gap-1 text-[11px] font-medium uppercase text-foreground transition hover:text-accent"
           >
-            Profile
+            {t.common.profile}
             <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
         </div>

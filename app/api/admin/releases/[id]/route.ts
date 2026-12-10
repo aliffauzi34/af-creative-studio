@@ -98,6 +98,10 @@ export async function PATCH(
     updateData.tracklist =
       parsed.data.tracklist as unknown as Prisma.InputJsonValue;
   }
+  if (parsed.data.translations !== undefined) {
+    updateData.translations =
+      parsed.data.translations as unknown as Prisma.InputJsonValue;
+  }
 
   const targetArtistId = parsed.data.artistId ?? existing.artistId;
 

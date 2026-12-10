@@ -3,11 +3,14 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import PublicShell from "@/components/PublicShell";
 import { getAboutPageData, getWebsiteSettings } from "@/lib/site-data";
+import { getRequestLocale } from "@/lib/locale";
+import { getMessages } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const page = await getAboutPageData();
+  const locale = await getRequestLocale();
+  const page = await getAboutPageData(locale);
   return {
     title: page.metaTitle || "About",
     description: page.metaDescription,
@@ -22,9 +25,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AboutPage() {
+  const locale = await getRequestLocale();
+  const t = getMessages(locale);
+
   const [page, settings] = await Promise.all([
-    getAboutPageData(),
-    getWebsiteSettings(),
+    getAboutPageData(locale),
+    getWebsiteSettings(locale),
   ]);
   const s = page.sections;
   const headingLines = s.heading.split("\n");
@@ -53,7 +59,7 @@ export default async function AboutPage() {
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-7">
               <p className="timecode text-xs uppercase text-accent">
-                02:00 — LABEL STORY
+                {t.about.storyLabel}
               </p>
               <h2 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
                 {s.storyHeading}
@@ -78,7 +84,7 @@ export default async function AboutPage() {
               ) : (
                 <div className="border border-border bg-background p-8">
                   <p className="timecode text-[10.5px] uppercase text-secondary">
-                    IDENTITY // {settings.siteName}
+                    {t.about.identityLabel} {"//"} {settings.siteName}
                   </p>
                   <div className="my-8 flex items-center gap-4">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -110,7 +116,7 @@ export default async function AboutPage() {
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
             <div className="mb-10 border-b border-border pb-6">
               <p className="timecode text-xs uppercase text-accent">
-                03:00 — PRACTICE
+                {t.about.practiceLabel}
               </p>
               <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
                 {s.focusHeading}
@@ -139,18 +145,17 @@ export default async function AboutPage() {
             <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border border-border bg-muted/50 p-7">
               <div>
                 <p className="font-display text-lg font-bold text-foreground">
-                  Interested in releasing with {settings.siteName}?
+                  {t.about.ctaQuestionPrefix} {settings.siteName}?
                 </p>
                 <p className="mt-1 text-sm text-secondary">
-                  Submit unreleased recordings and project details through our
-                  submission portal.
+                  {t.about.ctaQuestionDesc}
                 </p>
               </div>
               <Link
                 href={s.ctaHref || "/submit"}
                 className="focus-ring inline-flex items-center gap-2 rounded-sm bg-primary px-6 py-3 text-sm font-semibold text-background transition hover:bg-primary-ink"
               >
-                {s.ctaLabel || "Submit Your Music"}
+                {s.ctaLabel}
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>

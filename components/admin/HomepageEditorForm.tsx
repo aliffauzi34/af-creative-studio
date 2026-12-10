@@ -17,12 +17,25 @@ export default function HomepageEditorForm({
     metaDescription: string;
     ogImageUrl: string;
     sections: HomeSectionsContent;
+    translations?: {
+      id?: {
+        sections?: Record<string, unknown>;
+      };
+    };
   };
 }) {
   const router = useRouter();
+  const [editLang, setEditLang] = useState<"en" | "id">("en");
   const [settings, setSettings] = useState(initialSettings);
   const [sections, setSections] = useState<HomeSectionsContent>(
     initialPage.sections
+  );
+  const [idSections, setIdSections] = useState<Record<string, string>>(
+    Object.fromEntries(
+      Object.entries(initialPage.translations?.id?.sections || {}).filter(
+        ([, v]) => typeof v === "string"
+      ) as [string, string][]
+    )
   );
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -50,6 +63,13 @@ export default function HomepageEditorForm({
             metaDescription: initialPage.metaDescription,
             ogImageUrl: initialPage.ogImageUrl,
             sections,
+            translations: {
+              ...(initialPage.translations || {}),
+              id: {
+                ...(initialPage.translations?.id || {}),
+                sections: idSections,
+              },
+            },
           }),
         }),
       ]);
@@ -84,7 +104,24 @@ export default function HomepageEditorForm({
             Homepage Editor
           </h1>
         </div>
-        <button
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex rounded-sm border border-border bg-background p-0.5">
+            {(["en", "id"] as const).map((code) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => setEditLang(code)}
+                className={`timecode rounded-[2px] px-3 py-1.5 text-xs uppercase ${
+                  editLang === code
+                    ? "bg-primary text-accent"
+                    : "text-secondary hover:text-foreground"
+                }`}
+              >
+                {code.toUpperCase()}
+              </button>
+            ))}
+          </div>
+          <button
           type="submit"
           disabled={saving}
           className="inline-flex items-center gap-2 rounded-sm bg-primary px-6 py-2.5 text-sm font-semibold text-background transition hover:bg-primary-ink disabled:opacity-60"
@@ -95,7 +132,8 @@ export default function HomepageEditorForm({
             <Check className="h-4 w-4 text-accent" />
           ) : null}
           {saving ? "Saving..." : saved ? "Saved" : "Save Homepage"}
-        </button>
+          </button>
+        </div>
       </div>
 
       {error && (
@@ -104,7 +142,110 @@ export default function HomepageEditorForm({
         </div>
       )}
 
+      {editLang === "id" && (
+        <section className="space-y-5 border border-border bg-background p-6">
+          <div>
+            <p className="timecode text-xs uppercase text-accent">
+              INDONESIAN (ID) OVERRIDES
+            </p>
+            <p className="mt-1 text-xs text-secondary">
+              Optional Indonesian copy overrides for the homepage hero and
+              sections. Empty fields fall back automatically to the built-in
+              Indonesian copy.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {(
+              [
+                ["heroLabel", "Hero Label (ID)", false],
+                ["heroTitle", "Hero Headline (ID)", true],
+                ["heroDescription", "Hero Description (ID)", true],
+                ["heroPrimaryCtaLabel", "Hero Primary CTA (ID)", false],
+                ["heroSecondaryCtaLabel", "Hero Secondary CTA (ID)", false],
+              ] as const
+            ).map(([field, label, multiline]) => (
+              <div key={field} className={multiline ? "sm:col-span-2" : ""}>
+                <label className="timecode block text-[11px] uppercase text-secondary">
+                  {label}
+                </label>
+                {multiline ? (
+                  <textarea
+                    rows={2}
+                    value={settings.translations?.id?.[field] || ""}
+                    onChange={(e) =>
+                      setSettings({
+                        ...settings,
+                        translations: {
+                          ...settings.translations,
+                          id: {
+                            ...settings.translations?.id,
+                            [field]: e.target.value,
+                          },
+                        },
+                      })
+                    }
+                    className="mt-1 w-full rounded-sm border border-border px-3 py-2 text-sm"
+                  />
+                ) : (
+                  <input
+                    type="text"
+                    value={settings.translations?.id?.[field] || ""}
+                    onChange={(e) =>
+                      setSettings({
+                        ...settings,
+                        translations: {
+                          ...settings.translations,
+                          id: {
+                            ...settings.translations?.id,
+                            [field]: e.target.value,
+                          },
+                        },
+                      })
+                    }
+                    className="mt-1 w-full rounded-sm border border-border px-3 py-2 text-sm"
+                  />
+                )}
+              </div>
+            ))}
+            {(
+              [
+                ["releasesHeading", "Latest Releases Heading (ID)"],
+                ["releasesDescription", "Latest Releases Description (ID)"],
+                ["releasesCtaLabel", "Latest Releases CTA (ID)"],
+                ["artistsHeading", "Artists Heading (ID)"],
+                ["artistsDescription", "Artists Description (ID)"],
+                ["distributionHeading", "Distribution Heading (ID)"],
+                ["distributionDescription", "Distribution Description (ID)"],
+                ["distributionCtaLabel", "Distribution CTA (ID)"],
+                ["aboutHeading", "About Heading (ID)"],
+                ["aboutBody", "About Body (ID)"],
+                ["aboutCtaLabel", "About CTA (ID)"],
+                ["finalCtaHeading", "Final CTA Heading (ID)"],
+                ["finalCtaDescription", "Final CTA Description (ID)"],
+                ["finalCtaLabel", "Final CTA Button (ID)"],
+              ] as const
+            ).map(([field, label]) => (
+              <div key={field}>
+                <label className="timecode block text-[11px] uppercase text-secondary">
+                  {label}
+                </label>
+                <input
+                  type="text"
+                  value={idSections[field] || ""}
+                  onChange={(e) =>
+                    setIdSections({ ...idSections, [field]: e.target.value })
+                  }
+                  className="mt-1 w-full rounded-sm border border-border px-3 py-2 text-sm"
+                />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Hero Section */}
+      {editLang === "en" && (
+      <>
       <section className="space-y-4 border border-border bg-background p-6">
         <h2 className="font-display text-lg font-bold text-foreground">
           01 — Hero Section
@@ -655,6 +796,8 @@ export default function HomepageEditorForm({
           </div>
         </div>
       </section>
+      </>
+      )}
     </form>
   );
 }

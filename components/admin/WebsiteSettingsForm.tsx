@@ -418,6 +418,110 @@ export default function WebsiteSettingsForm({
           </div>
         </div>
 
+        {/* Indonesian Translations */}
+        <div className="space-y-4 border-t border-border pt-5">
+          <div>
+            <p className="timecode text-[11px] uppercase text-accent">
+              Indonesian (ID) Brand &amp; Footer Overrides (Optional)
+            </p>
+            <p className="mt-1 text-xs text-secondary">
+              Leave blank to use the built-in Indonesian label defaults.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="timecode block text-[11px] uppercase text-secondary">
+                Tagline (ID)
+              </label>
+              <input
+                type="text"
+                value={form.translations?.id?.tagline || ""}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    translations: {
+                      ...form.translations,
+                      id: {
+                        ...form.translations?.id,
+                        tagline: e.target.value,
+                      },
+                    },
+                  })
+                }
+                placeholder="Musik Independen. Visi Kreatif."
+                className="focus-ring mt-1 w-full rounded-sm border border-border px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="timecode block text-[11px] uppercase text-secondary">
+                Footer Copyright (ID)
+              </label>
+              <input
+                type="text"
+                value={form.translations?.id?.footerCopyright || ""}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    translations: {
+                      ...form.translations,
+                      id: {
+                        ...form.translations?.id,
+                        footerCopyright: e.target.value,
+                      },
+                    },
+                  })
+                }
+                placeholder="© {year} AF Creative Studio. Hak cipta dilindungi."
+                className="focus-ring mt-1 w-full rounded-sm border border-border px-3 py-2 text-sm"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="timecode block text-[11px] uppercase text-secondary">
+                Brand Description (ID)
+              </label>
+              <textarea
+                rows={2}
+                value={form.translations?.id?.description || ""}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    translations: {
+                      ...form.translations,
+                      id: {
+                        ...form.translations?.id,
+                        description: e.target.value,
+                      },
+                    },
+                  })
+                }
+                className="focus-ring mt-1 w-full rounded-sm border border-border px-3 py-2 text-sm"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="timecode block text-[11px] uppercase text-secondary">
+                Footer Description (ID)
+              </label>
+              <textarea
+                rows={2}
+                value={form.translations?.id?.footerDescription || ""}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    translations: {
+                      ...form.translations,
+                      id: {
+                        ...form.translations?.id,
+                        footerDescription: e.target.value,
+                      },
+                    },
+                  })
+                }
+                className="focus-ring mt-1 w-full rounded-sm border border-border px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+        </div>
+
         <div className="space-y-2 border-t border-border pt-4">
           <div className="flex items-center justify-between">
             <span className="timecode text-[11px] uppercase text-secondary">

@@ -8,11 +8,14 @@ import {
   getPublishedArtists,
   getWebsiteSettings,
 } from "@/lib/site-data";
+import { getRequestLocale } from "@/lib/locale";
+import { getMessages } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const page = await getArtistsPageData();
+  const locale = await getRequestLocale();
+  const page = await getArtistsPageData(locale);
   return {
     title: page.metaTitle || "Artists",
     description: page.metaDescription,
@@ -26,10 +29,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ArtistsPage() {
+  const locale = await getRequestLocale();
+  const t = getMessages(locale);
+
   const [settings, page, artists] = await Promise.all([
-    getWebsiteSettings(),
-    getArtistsPageData(),
-    getPublishedArtists(),
+    getWebsiteSettings(locale),
+    getArtistsPageData(locale),
+    getPublishedArtists(undefined, locale),
   ]);
 
   const logoUrl = settings.darkLogoUrl || settings.primaryLogoUrl || "/logo.png";
@@ -54,7 +60,7 @@ export default async function ArtistsPage() {
               href={page.sections.ctaHref || "/submit"}
               className="focus-ring inline-flex shrink-0 items-center gap-2 rounded-sm bg-primary px-5 py-2.5 text-sm font-semibold text-background transition hover:bg-primary-ink"
             >
-              {page.sections.ctaLabel || "Submit Your Music"}
+              {page.sections.ctaLabel}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -65,12 +71,19 @@ export default async function ArtistsPage() {
         {artists.length > 0 ? (
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {artists.map((artist) => (
-              <ArtistCard key={artist.id} artist={artist} logoUrl={logoUrl} />
+              <ArtistCard
+                key={artist.id}
+                artist={artist}
+                logoUrl={logoUrl}
+                locale={locale}
+              />
             ))}
           </div>
         ) : (
           <div className="border border-border bg-muted/40 p-10 text-center sm:p-14">
-            <p className="timecode text-xs uppercase text-accent">ROSTER</p>
+            <p className="timecode text-xs uppercase text-accent">
+              {t.artists.rosterTag}
+            </p>
             <h2 className="mt-3 font-display text-2xl font-bold text-foreground">
               {page.sections.emptyTitle}
             </h2>
@@ -82,7 +95,7 @@ export default async function ArtistsPage() {
                 href="/submit"
                 className="focus-ring inline-flex items-center gap-2 rounded-sm bg-primary px-6 py-2.5 text-sm font-semibold text-background transition hover:bg-primary-ink"
               >
-                Submit Your Music
+                {page.sections.ctaLabel}
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>

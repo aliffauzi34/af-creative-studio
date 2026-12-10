@@ -73,6 +73,9 @@ export async function PATCH(
   if (parsed.data.otherLinks !== undefined) {
     updateData.otherLinks = parsed.data.otherLinks as unknown as Prisma.InputJsonValue;
   }
+  if (parsed.data.translations !== undefined) {
+    updateData.translations = parsed.data.translations as unknown as Prisma.InputJsonValue;
+  }
 
   try {
     const updated = await prisma.artist.update({

@@ -101,6 +101,12 @@ export async function PUT(
       metaDescription: parsed.data.metaDescription,
       ogImageUrl: parsed.data.ogImageUrl,
       sections: parsed.data.sections as Prisma.InputJsonValue,
+      ...(parsed.data.translations !== undefined
+        ? {
+            translations:
+              parsed.data.translations as unknown as Prisma.InputJsonValue,
+          }
+        : {}),
     },
     create: {
       slug,
@@ -109,6 +115,8 @@ export async function PUT(
       metaDescription: parsed.data.metaDescription,
       ogImageUrl: parsed.data.ogImageUrl,
       sections: parsed.data.sections as Prisma.InputJsonValue,
+      translations: (parsed.data.translations ??
+        {}) as unknown as Prisma.InputJsonValue,
     },
   });
 

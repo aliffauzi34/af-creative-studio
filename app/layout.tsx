@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Archivo, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { getWebsiteSettings } from "@/lib/site-data";
+import { getRequestLocale } from "@/lib/locale";
 import { sanitizeHexColor } from "@/lib/slug";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +37,8 @@ function resolveMetadataBase(rawUrl: string): URL {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const settings = await getWebsiteSettings();
+  const locale = await getRequestLocale();
+  const settings = await getWebsiteSettings(locale);
   const baseUrl = resolveMetadataBase(
     settings.canonicalBaseUrl || "https://www.afcreative.my.id"
   );
@@ -63,7 +65,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description: settings.seoDescription,
       url: baseUrl.toString(),
       siteName: settings.siteName,
-      locale: "en_US",
+      locale: locale === "id" ? "id_ID" : "en_US",
       type: "website",
       images: settings.ogImageUrl ? [{ url: settings.ogImageUrl }] : undefined,
     },
@@ -82,7 +84,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const settings = await getWebsiteSettings();
+  const locale = await getRequestLocale();
+  const settings = await getWebsiteSettings(locale);
   const primary = sanitizeHexColor(settings.primaryColor, "#172444");
   const accent = sanitizeHexColor(settings.accentColor, "#E8B93F");
   const background = sanitizeHexColor(settings.backgroundColor, "#FFFFFF");
@@ -96,7 +99,7 @@ export default async function RootLayout({
 
   return (
     <html
-      lang="en"
+      lang={locale}
       style={themeStyle}
       className={`${archivo.variable} ${inter.variable} ${monoEditor.variable} h-full antialiased`}
     >

@@ -5,22 +5,27 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import type { NavigationItemData, WebsiteSettingsData } from "@/lib/defaults";
+import { getMessages, type Locale } from "@/lib/i18n";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 export default function Header({
   settings,
   navItems,
+  locale,
 }: {
   settings: WebsiteSettingsData;
   navItems: NavigationItemData[];
+  locale: Locale;
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const t = getMessages(locale);
 
   const regularLinks = navItems.filter((item) => item.isVisible && !item.isPrimaryCta);
   const ctaLink =
     navItems.find((item) => item.isVisible && item.isPrimaryCta) ?? {
       id: "fallback-submit",
-      label: "Submit Your Music",
+      label: t.common.submitMusicFallback,
       href: "/submit",
       location: "HEADER" as const,
       order: 99,
@@ -56,8 +61,8 @@ export default function Header({
         </Link>
 
         <nav
-          aria-label="Primary Navigation"
-          className="hidden items-center gap-7 lg:flex"
+          aria-label={t.header.navAria}
+          className="hidden items-center gap-6 lg:flex"
         >
           {regularLinks.map((item) => {
             const active = isActive(item.href);
@@ -80,7 +85,11 @@ export default function Header({
           })}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
+          <div className="hidden sm:block">
+            <LanguageSwitcher locale={locale} />
+          </div>
+
           <Link
             href={ctaLink.href}
             target={ctaLink.openInNewTab ? "_blank" : undefined}
@@ -92,7 +101,7 @@ export default function Header({
 
           <button
             type="button"
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-label={mobileOpen ? t.common.closeMenu : t.common.openMenu}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((prev) => !prev)}
             className="focus-ring inline-flex h-9 w-9 items-center justify-center rounded-sm border border-border text-foreground transition hover:border-foreground/40 lg:hidden"
@@ -104,7 +113,14 @@ export default function Header({
 
       {mobileOpen && (
         <div className="border-t border-border bg-background px-5 py-6 sm:px-8 lg:hidden">
-          <nav aria-label="Mobile Navigation" className="flex flex-col gap-1">
+          <div className="mb-4 flex items-center justify-between border-b border-border/60 pb-4 sm:hidden">
+            <span className="timecode text-[11px] uppercase text-secondary">
+              {t.common.languageLabel}
+            </span>
+            <LanguageSwitcher locale={locale} />
+          </div>
+
+          <nav aria-label={t.header.mobileNavAria} className="flex flex-col gap-1">
             {regularLinks.map((item) => {
               const active = isActive(item.href);
               return (

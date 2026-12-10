@@ -15,6 +15,7 @@ import {
   type UploadedReceipt,
 } from "@/lib/client-upload";
 import { formatBytes } from "@/lib/slug";
+import { getMessages, type Locale } from "@/lib/i18n";
 
 const MAX_AUDIO_BYTES = 150 * 1024 * 1024;
 const MAX_ARTWORK_BYTES = 15 * 1024 * 1024;
@@ -29,7 +30,14 @@ function hasAllowedExt(filename: string, exts: string[]): boolean {
   return exts.some((ext) => lower.endsWith(ext));
 }
 
-export default function MusicSubmissionForm() {
+export default function MusicSubmissionForm({
+  locale = "en",
+}: {
+  locale?: Locale;
+}) {
+  const m = getMessages(locale);
+  const t = m.submit;
+
   // Artist info
   const [artistName, setArtistName] = useState("");
   const [legalName, setLegalName] = useState("");
@@ -80,12 +88,12 @@ export default function MusicSubmissionForm() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!hasAllowedExt(file.name, AUDIO_EXTS)) {
-      setError("Audio master must be WAV (preferred), MP3, FLAC, AAC, or M4A.");
+      setError(t.errAudioType);
       e.target.value = "";
       return;
     }
     if (file.size > MAX_AUDIO_BYTES) {
-      setError("Audio master exceeds the 150 MB limit.");
+      setError(t.errAudioSize);
       e.target.value = "";
       return;
     }
@@ -98,12 +106,12 @@ export default function MusicSubmissionForm() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!hasAllowedExt(file.name, ARTWORK_EXTS)) {
-      setError("Cover artwork must be JPG, PNG, or WEBP.");
+      setError(t.errArtworkType);
       e.target.value = "";
       return;
     }
     if (file.size > MAX_ARTWORK_BYTES) {
-      setError("Cover artwork exceeds the 15 MB limit.");
+      setError(t.errArtworkSize);
       e.target.value = "";
       return;
     }
@@ -121,12 +129,12 @@ export default function MusicSubmissionForm() {
       return;
     }
     if (!hasAllowedExt(file.name, DOC_EXTS)) {
-      setError("Additional document must be PDF, TXT, DOC, DOCX, or ZIP.");
+      setError(t.errDocType);
       e.target.value = "";
       return;
     }
     if (file.size > MAX_DOC_BYTES) {
-      setError("Additional document exceeds the 25 MB limit.");
+      setError(t.errDocSize);
       e.target.value = "";
       return;
     }
@@ -139,21 +147,21 @@ export default function MusicSubmissionForm() {
     setError(null);
 
     if (!audioFile) {
-      setError("Please attach your audio master file (WAV preferred, MP3 optional).");
+      setError(t.errNoAudio);
       return;
     }
     if (!artworkFile) {
-      setError("Please attach cover artwork (JPG, PNG, or WEBP).");
+      setError(t.errNoArtwork);
       return;
     }
     if (!rightsConfirmed || !privacyAccepted) {
-      setError("Please confirm rights authorization and accept the privacy notice.");
+      setError(t.errConsent);
       return;
     }
 
     setSubmitting(true);
     try {
-      setStageLabel("Uploading audio master securely...");
+      setStageLabel(t.stageAudio);
       const audioReceipt = await uploadFileWithSignature({
         signatureEndpoint: "/api/submissions/upload-signature",
         purpose: "submission-audio",
@@ -161,7 +169,7 @@ export default function MusicSubmissionForm() {
         onProgress: setAudioProgress,
       });
 
-      setStageLabel("Uploading cover artwork...");
+      setStageLabel(t.stageArtwork);
       const artworkReceipt = await uploadFileWithSignature({
         signatureEndpoint: "/api/submissions/upload-signature",
         purpose: "submission-artwork",
@@ -171,7 +179,7 @@ export default function MusicSubmissionForm() {
 
       let documentReceipt: UploadedReceipt | null = null;
       if (documentFile) {
-        setStageLabel("Uploading supporting document...");
+        setStageLabel(t.stageDoc);
         documentReceipt = await uploadFileWithSignature({
           signatureEndpoint: "/api/submissions/upload-signature",
           purpose: "submission-document",
@@ -180,7 +188,7 @@ export default function MusicSubmissionForm() {
         });
       }
 
-      setStageLabel("Saving submission record...");
+      setStageLabel(t.stageSave);
       const res = await fetch("/api/submissions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -272,29 +280,26 @@ export default function MusicSubmissionForm() {
           <CheckCircle2 className="mt-1 h-6 w-6 shrink-0 text-accent" />
           <div className="flex-1">
             <p className="timecode text-xs uppercase text-accent">
-              Submission Persisted // Private A&amp;R Queue
+              {t.successTag}
             </p>
             <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-foreground">
-              Your Music Has Been Received.
+              {t.successTitle}
             </h2>
             <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-secondary">
-              Thank you, <strong className="text-foreground">{successData.artistName}</strong>.{" "}
-              <strong className="text-foreground">{successData.songTitle}</strong> has
-              been uploaded privately and logged for review by AF Creative Studio.
+              {t.successIntroPre}{" "}
+              <strong className="text-foreground">{successData.artistName}</strong>.{" "}
+              <strong className="text-foreground">{successData.songTitle}</strong>{" "}
+              {t.successIntroMid} AF Creative Studio.
             </p>
 
             <div className="mt-6 border border-border bg-muted/60 p-5">
               <p className="timecode text-[10.5px] uppercase text-secondary">
-                Unique Submission Reference
+                {t.referenceLabel}
               </p>
               <p className="timecode mt-1 text-xl font-bold text-foreground">
                 {successData.referenceCode}
               </p>
-              <p className="mt-2 text-xs text-secondary">
-                Keep this reference code for any correspondence regarding this
-                submission. Submitted audio files remain private and are never
-                published automatically.
-              </p>
+              <p className="mt-2 text-xs text-secondary">{t.referenceNote}</p>
             </div>
 
             <div className="mt-8 flex flex-wrap gap-3">
@@ -303,13 +308,13 @@ export default function MusicSubmissionForm() {
                 onClick={resetForm}
                 className="focus-ring rounded-sm bg-primary px-5 py-2.5 text-sm font-semibold text-background transition hover:bg-primary-ink"
               >
-                Submit Another Release
+                {t.submitAnother}
               </button>
               <Link
                 href="/music"
                 className="focus-ring rounded-sm border border-border px-5 py-2.5 text-sm font-semibold text-foreground transition hover:border-foreground"
               >
-                Explore Catalog
+                {t.exploreCatalog}
               </Link>
             </div>
           </div>
@@ -332,7 +337,7 @@ export default function MusicSubmissionForm() {
       {/* 1. ARTIST INFORMATION */}
       <fieldset className="border border-border bg-background p-6 sm:p-8">
         <legend className="timecode px-2 text-xs font-medium uppercase text-accent">
-          01 — Artist Information
+          {t.sec1}
         </legend>
 
         <div className="mt-2 grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -341,7 +346,7 @@ export default function MusicSubmissionForm() {
               htmlFor="sub-artist-name"
               className="timecode block text-[11px] uppercase text-secondary"
             >
-              Artist / Project Name *
+              {t.artistName}
             </label>
             <input
               id="sub-artist-name"
@@ -349,7 +354,7 @@ export default function MusicSubmissionForm() {
               required
               value={artistName}
               onChange={(e) => setArtistName(e.target.value)}
-              placeholder="Stage or band name"
+              placeholder={t.artistNamePh}
               className="focus-ring mt-1.5 w-full rounded-sm border border-border bg-background px-3.5 py-2.5 text-sm text-foreground"
             />
           </div>
@@ -359,14 +364,14 @@ export default function MusicSubmissionForm() {
               htmlFor="sub-legal-name"
               className="timecode block text-[11px] uppercase text-secondary"
             >
-              Legal Name (Optional)
+              {t.legalName}
             </label>
             <input
               id="sub-legal-name"
               type="text"
               value={legalName}
               onChange={(e) => setLegalName(e.target.value)}
-              placeholder="For rights verification"
+              placeholder={t.legalNamePh}
               className="focus-ring mt-1.5 w-full rounded-sm border border-border bg-background px-3.5 py-2.5 text-sm text-foreground"
             />
           </div>
@@ -376,7 +381,7 @@ export default function MusicSubmissionForm() {
               htmlFor="sub-email"
               className="timecode block text-[11px] uppercase text-secondary"
             >
-              Email Address *
+              {t.email}
             </label>
             <input
               id="sub-email"
@@ -384,7 +389,7 @@ export default function MusicSubmissionForm() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="artist@example.com"
+              placeholder={t.emailPh}
               className="focus-ring mt-1.5 w-full rounded-sm border border-border bg-background px-3.5 py-2.5 text-sm text-foreground"
             />
           </div>
@@ -394,7 +399,7 @@ export default function MusicSubmissionForm() {
               htmlFor="sub-country"
               className="timecode block text-[11px] uppercase text-secondary"
             >
-              Country *
+              {t.country}
             </label>
             <input
               id="sub-country"
@@ -402,7 +407,7 @@ export default function MusicSubmissionForm() {
               required
               value={country}
               onChange={(e) => setCountry(e.target.value)}
-              placeholder="e.g. Indonesia"
+              placeholder={t.countryPh}
               className="focus-ring mt-1.5 w-full rounded-sm border border-border bg-background px-3.5 py-2.5 text-sm text-foreground"
             />
           </div>
@@ -412,14 +417,14 @@ export default function MusicSubmissionForm() {
               htmlFor="sub-phone"
               className="timecode block text-[11px] uppercase text-secondary"
             >
-              Phone Number (Optional)
+              {t.phone}
             </label>
             <input
               id="sub-phone"
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="+62 ..."
+              placeholder={t.phonePh}
               className="focus-ring mt-1.5 w-full rounded-sm border border-border bg-background px-3.5 py-2.5 text-sm text-foreground"
             />
           </div>
@@ -429,14 +434,14 @@ export default function MusicSubmissionForm() {
               htmlFor="sub-socials"
               className="timecode block text-[11px] uppercase text-secondary"
             >
-              Social Media Links
+              {t.socialLinks}
             </label>
             <input
               id="sub-socials"
               type="text"
               value={socialLinks}
               onChange={(e) => setSocialLinks(e.target.value)}
-              placeholder="Instagram, TikTok, YouTube, or Spotify profile URLs"
+              placeholder={t.socialLinksPh}
               className="focus-ring mt-1.5 w-full rounded-sm border border-border bg-background px-3.5 py-2.5 text-sm text-foreground"
             />
           </div>
@@ -446,7 +451,7 @@ export default function MusicSubmissionForm() {
       {/* 2. RELEASE INFORMATION */}
       <fieldset className="border border-border bg-background p-6 sm:p-8">
         <legend className="timecode px-2 text-xs font-medium uppercase text-accent">
-          02 — Release Information
+          {t.sec2}
         </legend>
 
         <div className="mt-2 grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -455,7 +460,7 @@ export default function MusicSubmissionForm() {
               htmlFor="sub-song-title"
               className="timecode block text-[11px] uppercase text-secondary"
             >
-              Song / Release Title *
+              {t.songTitle}
             </label>
             <input
               id="sub-song-title"
@@ -463,7 +468,7 @@ export default function MusicSubmissionForm() {
               required
               value={songTitle}
               onChange={(e) => setSongTitle(e.target.value)}
-              placeholder="Title of track or release"
+              placeholder={t.songTitlePh}
               className="focus-ring mt-1.5 w-full rounded-sm border border-border bg-background px-3.5 py-2.5 text-sm text-foreground"
             />
           </div>
@@ -473,7 +478,7 @@ export default function MusicSubmissionForm() {
               htmlFor="sub-release-type"
               className="timecode block text-[11px] uppercase text-secondary"
             >
-              Release Type *
+              {t.releaseType}
             </label>
             <select
               id="sub-release-type"
@@ -483,9 +488,9 @@ export default function MusicSubmissionForm() {
               }
               className="focus-ring mt-1.5 w-full rounded-sm border border-border bg-background px-3.5 py-2.5 text-sm text-foreground"
             >
-              <option value="SINGLE">Single</option>
-              <option value="EP">EP</option>
-              <option value="ALBUM">Album</option>
+              <option value="SINGLE">{m.music.single}</option>
+              <option value="EP">{m.music.ep}</option>
+              <option value="ALBUM">{m.music.album}</option>
             </select>
           </div>
 
@@ -494,7 +499,7 @@ export default function MusicSubmissionForm() {
               htmlFor="sub-genre"
               className="timecode block text-[11px] uppercase text-secondary"
             >
-              Genre *
+              {t.genre}
             </label>
             <input
               id="sub-genre"
@@ -502,7 +507,7 @@ export default function MusicSubmissionForm() {
               required
               value={genre}
               onChange={(e) => setGenre(e.target.value)}
-              placeholder="e.g. Indie Pop, Alternative, Electronic, R&B"
+              placeholder={t.genrePh}
               className="focus-ring mt-1.5 w-full rounded-sm border border-border bg-background px-3.5 py-2.5 text-sm text-foreground"
             />
           </div>
@@ -512,7 +517,7 @@ export default function MusicSubmissionForm() {
               htmlFor="sub-language"
               className="timecode block text-[11px] uppercase text-secondary"
             >
-              Primary Language *
+              {t.language}
             </label>
             <input
               id="sub-language"
@@ -520,7 +525,7 @@ export default function MusicSubmissionForm() {
               required
               value={language}
               onChange={(e) => setLanguage(e.target.value)}
-              placeholder="e.g. English, Indonesian, Instrumental"
+              placeholder={t.languagePh}
               className="focus-ring mt-1.5 w-full rounded-sm border border-border bg-background px-3.5 py-2.5 text-sm text-foreground"
             />
           </div>
@@ -530,7 +535,7 @@ export default function MusicSubmissionForm() {
               htmlFor="sub-pref-date"
               className="timecode block text-[11px] uppercase text-secondary"
             >
-              Preferred Release Date (Optional)
+              {t.preferredReleaseDate}
             </label>
             <input
               id="sub-pref-date"
@@ -543,7 +548,7 @@ export default function MusicSubmissionForm() {
 
           <div>
             <span className="timecode block text-[11px] uppercase text-secondary">
-              Previously Released? *
+              {t.previouslyReleased}
             </span>
             <div className="mt-2.5 flex items-center gap-6 text-sm">
               <label className="inline-flex cursor-pointer items-center gap-2">
@@ -554,7 +559,7 @@ export default function MusicSubmissionForm() {
                   onChange={() => setPreviouslyReleased(false)}
                   className="accent-primary"
                 />
-                <span>No — Unreleased</span>
+                <span>{t.notReleased}</span>
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -564,7 +569,7 @@ export default function MusicSubmissionForm() {
                   onChange={() => setPreviouslyReleased(true)}
                   className="accent-primary"
                 />
-                <span>Yes — Previously Released</span>
+                <span>{t.yesReleased}</span>
               </label>
             </div>
           </div>
@@ -574,7 +579,7 @@ export default function MusicSubmissionForm() {
               htmlFor="sub-songwriters"
               className="timecode block text-[11px] uppercase text-secondary"
             >
-              Songwriter Information *
+              {t.songwriters}
             </label>
             <textarea
               id="sub-songwriters"
@@ -582,7 +587,7 @@ export default function MusicSubmissionForm() {
               rows={2}
               value={songwriterInfo}
               onChange={(e) => setSongwriterInfo(e.target.value)}
-              placeholder="List full legal names and roles/splits of all songwriters"
+              placeholder={t.songwritersPh}
               className="focus-ring mt-1.5 w-full rounded-sm border border-border bg-background px-3.5 py-2.5 text-sm text-foreground"
             />
           </div>
@@ -592,7 +597,7 @@ export default function MusicSubmissionForm() {
               htmlFor="sub-producers"
               className="timecode block text-[11px] uppercase text-secondary"
             >
-              Producer Information *
+              {t.producers}
             </label>
             <textarea
               id="sub-producers"
@@ -600,7 +605,7 @@ export default function MusicSubmissionForm() {
               rows={2}
               value={producerInfo}
               onChange={(e) => setProducerInfo(e.target.value)}
-              placeholder="List producers, mixing/mastering engineers, or beat licensing details"
+              placeholder={t.producersPh}
               className="focus-ring mt-1.5 w-full rounded-sm border border-border bg-background px-3.5 py-2.5 text-sm text-foreground"
             />
           </div>
@@ -610,7 +615,7 @@ export default function MusicSubmissionForm() {
               htmlFor="sub-copyright"
               className="timecode block text-[11px] uppercase text-secondary"
             >
-              Copyright Ownership Information *
+              {t.copyright}
             </label>
             <textarea
               id="sub-copyright"
@@ -618,7 +623,7 @@ export default function MusicSubmissionForm() {
               rows={2}
               value={copyrightOwnership}
               onChange={(e) => setCopyrightOwnership(e.target.value)}
-              placeholder="Confirm master & composition ownership, sample clearances (if any), and rights holders"
+              placeholder={t.copyrightPh}
               className="focus-ring mt-1.5 w-full rounded-sm border border-border bg-background px-3.5 py-2.5 text-sm text-foreground"
             />
           </div>
@@ -628,14 +633,14 @@ export default function MusicSubmissionForm() {
               htmlFor="sub-existing-links"
               className="timecode block text-[11px] uppercase text-secondary"
             >
-              Existing Streaming Links (Optional)
+              {t.existingLinks}
             </label>
             <input
               id="sub-existing-links"
               type="text"
               value={existingStreamingLinks}
               onChange={(e) => setExistingStreamingLinks(e.target.value)}
-              placeholder="Links to prior releases or current catalog (Spotify, Apple Music, YouTube)"
+              placeholder={t.existingLinksPh}
               className="focus-ring mt-1.5 w-full rounded-sm border border-border bg-background px-3.5 py-2.5 text-sm text-foreground"
             />
           </div>
@@ -645,13 +650,10 @@ export default function MusicSubmissionForm() {
       {/* 3. PRIVATE UPLOAD FIELDS */}
       <fieldset className="border border-border bg-background p-6 sm:p-8">
         <legend className="timecode px-2 text-xs font-medium uppercase text-accent">
-          03 — Audio Master &amp; Artwork (Private Upload)
+          {t.sec3}
         </legend>
 
-        <p className="mt-1 text-sm text-secondary">
-          Uploaded audio masters and supporting files are stored privately for
-          internal review and are never exposed publicly.
-        </p>
+        <p className="mt-1 text-sm text-secondary">{t.privateNote}</p>
 
         <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
           {/* Audio Master */}
@@ -660,16 +662,14 @@ export default function MusicSubmissionForm() {
               <div className="flex items-center gap-2 text-foreground">
                 <FileAudio className="h-4 w-4 text-accent" />
                 <span className="font-display text-sm font-bold">
-                  Audio Master *
+                  {t.audioMasterTitle}
                 </span>
               </div>
-              <p className="mt-1.5 text-xs text-secondary">
-                WAV preferred (MP3, FLAC, AAC, M4A accepted). Max 150 MB.
-              </p>
+              <p className="mt-1.5 text-xs text-secondary">{t.audioMasterHint}</p>
 
               <label className="focus-ring mt-4 flex cursor-pointer items-center justify-center gap-2 rounded-sm border border-dashed border-foreground/30 bg-background px-4 py-3 text-xs font-semibold text-foreground transition hover:border-foreground">
                 <Upload className="h-3.5 w-3.5" />
-                <span>{audioFile ? "Change Audio" : "Select Audio File"}</span>
+                <span>{audioFile ? t.changeAudio : t.selectAudio}</span>
                 <input
                   type="file"
                   accept=".wav,.mp3,.flac,.aac,.m4a,audio/*"
@@ -710,18 +710,14 @@ export default function MusicSubmissionForm() {
               <div className="flex items-center gap-2 text-foreground">
                 <ImageIcon className="h-4 w-4 text-accent" />
                 <span className="font-display text-sm font-bold">
-                  Cover Artwork *
+                  {t.artworkTitle}
                 </span>
               </div>
-              <p className="mt-1.5 text-xs text-secondary">
-                JPG, PNG, or WEBP. Square 3000×3000px recommended. Max 15 MB.
-              </p>
+              <p className="mt-1.5 text-xs text-secondary">{t.artworkHint}</p>
 
               <label className="focus-ring mt-4 flex cursor-pointer items-center justify-center gap-2 rounded-sm border border-dashed border-foreground/30 bg-background px-4 py-3 text-xs font-semibold text-foreground transition hover:border-foreground">
                 <Upload className="h-3.5 w-3.5" />
-                <span>
-                  {artworkFile ? "Change Artwork" : "Select Artwork"}
-                </span>
+                <span>{artworkFile ? t.changeArtwork : t.selectArtwork}</span>
                 <input
                   type="file"
                   accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
@@ -772,19 +768,14 @@ export default function MusicSubmissionForm() {
               <div className="flex items-center gap-2 text-foreground">
                 <FileText className="h-4 w-4 text-accent" />
                 <span className="font-display text-sm font-bold">
-                  Additional Documents
+                  {t.docTitle}
                 </span>
               </div>
-              <p className="mt-1.5 text-xs text-secondary">
-                Optional split sheet, press kit, or clearance PDF/DOC/ZIP. Max
-                25 MB.
-              </p>
+              <p className="mt-1.5 text-xs text-secondary">{t.docHint}</p>
 
               <label className="focus-ring mt-4 flex cursor-pointer items-center justify-center gap-2 rounded-sm border border-dashed border-foreground/30 bg-background px-4 py-3 text-xs font-semibold text-foreground transition hover:border-foreground">
                 <Upload className="h-3.5 w-3.5" />
-                <span>
-                  {documentFile ? "Change Document" : "Attach Document (Optional)"}
-                </span>
+                <span>{documentFile ? t.changeDoc : t.selectDoc}</span>
                 <input
                   type="file"
                   accept=".pdf,.txt,.doc,.docx,.zip"
@@ -824,7 +815,7 @@ export default function MusicSubmissionForm() {
       {/* 4. CONSENT */}
       <fieldset className="border border-border bg-muted/40 p-6 sm:p-8">
         <legend className="timecode px-2 text-xs font-medium uppercase text-accent">
-          04 — Rights &amp; Consent
+          {t.sec4}
         </legend>
 
         <div className="mt-2 space-y-4 text-sm text-foreground">
@@ -836,10 +827,7 @@ export default function MusicSubmissionForm() {
               onChange={(e) => setRightsConfirmed(e.target.checked)}
               className="mt-1 h-4 w-4 accent-primary"
             />
-            <span>
-              I confirm that I have the necessary rights and authorization to
-              submit this music for review. *
-            </span>
+            <span>{t.rightsCheckbox}</span>
           </label>
 
           <label className="flex cursor-pointer items-start gap-3">
@@ -851,10 +839,9 @@ export default function MusicSubmissionForm() {
               className="mt-1 h-4 w-4 accent-primary"
             />
             <span>
-              I agree to the handling of my submitted contact details and private
-              audio files as described in the{" "}
+              {t.privacyPrefix}{" "}
               <Link href="/privacy" className="underline hover:text-accent">
-                Privacy Notice
+                {t.privacyLink}
               </Link>
               . *
             </span>
@@ -869,7 +856,7 @@ export default function MusicSubmissionForm() {
                 {stageLabel}
               </span>
             ) : (
-              "Submission does not guarantee release approval or distribution placement."
+              t.noGuaranteeNote
             )}
           </div>
 
@@ -879,7 +866,7 @@ export default function MusicSubmissionForm() {
             className="focus-ring inline-flex items-center gap-2 rounded-sm bg-primary px-7 py-3.5 text-sm font-semibold text-background transition hover:bg-primary-ink disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-            {submitting ? "Submitting..." : "Submit Music for Review"}
+            {submitting ? t.submittingBtn : t.submitBtn}
           </button>
         </div>
       </fieldset>
