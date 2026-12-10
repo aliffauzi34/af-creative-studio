@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mongodb"
   url      = env("DATABASE_URL")
 }
 
@@ -33,7 +33,7 @@ enum SubmissionStatus {
 }
 
 model AdminUser {
-  id            String                    @id @default(cuid())
+  id            String                    @id @default(auto()) @map("_id") @db.ObjectId
   email         String                    @unique
   name          String
   passwordHash  String
@@ -48,9 +48,9 @@ model AdminUser {
 }
 
 model AdminSession {
-  id        String    @id @default(cuid())
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
   tokenHash String    @unique
-  userId    String
+  userId    String    @db.ObjectId
   user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
   expiresAt DateTime
   userAgent String?
@@ -62,10 +62,10 @@ model AdminSession {
 }
 
 model WebsiteSettings {
-  id                    String   @id @default("default")
+  id                    String   @id @default("default") @map("_id")
   siteName              String   @default("AF Creative Studio")
   tagline               String   @default("Independent Music. Creative Vision.")
-  description           String   @db.Text @default("AF Creative Studio is an independent record label focused on music releases, independent artists, music distribution opportunities, and creative development within the music industry.")
+  description           String   @default("AF Creative Studio is an independent record label focused on music releases, independent artists, music distribution opportunities, and creative development within the music industry.")
   primaryLogoUrl        String   @default("/logo.png")
   darkLogoUrl           String   @default("/logo.png")
   lightLogoUrl          String   @default("/logo-light.png")
@@ -73,7 +73,7 @@ model WebsiteSettings {
   ogImageUrl            String   @default("")
   heroLabel             String   @default("00:00 — AF CREATIVE STUDIO")
   heroTitle             String   @default("Independent Music.\nCreative Vision.")
-  heroDescription       String   @db.Text @default("An independent record label and music distribution platform working with artists to bring their music to the world.")
+  heroDescription       String   @default("An independent record label and music distribution platform working with artists to bring their music to the world.")
   heroArtworkUrl        String   @default("")
   heroPrimaryCtaLabel   String   @default("Explore Music")
   heroPrimaryCtaHref    String   @default("/music")
@@ -90,11 +90,11 @@ model WebsiteSettings {
   tiktokUrl             String   @default("")
   spotifyUrl            String   @default("")
   otherSocialLinks      Json     @default("[]")
-  footerDescription     String   @db.Text @default("Independent record label & music distribution focused on thoughtful releases, artist development, and creative direction.")
+  footerDescription     String   @default("Independent record label & music distribution focused on thoughtful releases, artist development, and creative direction.")
   footerCopyright       String   @default("© {year} AF Creative Studio. All rights reserved.")
   footerLinks           Json     @default("[]")
   seoTitle              String   @default("AF Creative Studio — Independent Record Label & Music Distribution")
-  seoDescription        String   @db.Text @default("AF Creative Studio is an independent record label focused on music releases, independent artists, music distribution opportunities, and creative development within the music industry.")
+  seoDescription        String   @default("AF Creative Studio is an independent record label focused on music releases, independent artists, music distribution opportunities, and creative development within the music industry.")
   seoKeywords           String   @default("AF Creative Studio, independent record label, music distribution, independent artists, submit music")
   canonicalBaseUrl      String   @default("https://www.afcreative.my.id")
   translations          Json     @default("{}")
@@ -102,11 +102,11 @@ model WebsiteSettings {
 }
 
 model PageContent {
-  id              String   @id @default(cuid())
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
   slug            String   @unique
   title           String
   metaTitle       String   @default("")
-  metaDescription String   @db.Text @default("")
+  metaDescription String   @default("")
   ogImageUrl      String   @default("")
   sections        Json     @default("{}")
   translations    Json     @default("{}")
@@ -114,7 +114,7 @@ model PageContent {
 }
 
 model NavigationItem {
-  id           String      @id @default(cuid())
+  id           String      @id @default(auto()) @map("_id") @db.ObjectId
   label        String
   labelId      String      @default("")
   href         String
@@ -130,10 +130,10 @@ model NavigationItem {
 }
 
 model Artist {
-  id            String          @id @default(cuid())
+  id            String          @id @default(auto()) @map("_id") @db.ObjectId
   name          String
   slug          String          @unique
-  biography     String          @db.Text @default("")
+  biography     String          @default("")
   photoUrl      String          @default("")
   genre         String          @default("")
   country       String          @default("")
@@ -156,19 +156,19 @@ model Artist {
 }
 
 model Release {
-  id                  String          @id @default(cuid())
+  id                  String          @id @default(auto()) @map("_id") @db.ObjectId
   title               String
   slug                String          @unique
-  artistId            String
+  artistId            String          @db.ObjectId
   artist              Artist          @relation(fields: [artistId], references: [id], onDelete: Restrict)
   releaseType         ReleaseType     @default(SINGLE)
   releaseDate         DateTime
   genre               String          @default("")
-  description         String          @db.Text @default("")
+  description         String          @default("")
   coverArtworkUrl     String          @default("")
   catalogNumber       String          @default("")
-  songwriterCredits   String          @db.Text @default("")
-  producerCredits     String          @db.Text @default("")
+  songwriterCredits   String          @default("")
+  producerCredits     String          @default("")
   spotifyUrl          String          @default("")
   appleMusicUrl       String          @default("")
   youtubeUrl          String          @default("")
@@ -186,35 +186,36 @@ model Release {
 }
 
 model ReleaseArtist {
-  releaseId String
-  artistId  String
+  id        String  @id @default(auto()) @map("_id") @db.ObjectId
+  releaseId String  @db.ObjectId
+  artistId  String  @db.ObjectId
   role      String  @default("Featured")
   release   Release @relation(fields: [releaseId], references: [id], onDelete: Cascade)
   artist    Artist  @relation(fields: [artistId], references: [id], onDelete: Cascade)
 
-  @@id([releaseId, artistId])
+  @@unique([releaseId, artistId])
   @@index([artistId])
 }
 
 model MusicSubmission {
-  id                      String                    @id @default(cuid())
+  id                      String                    @id @default(auto()) @map("_id") @db.ObjectId
   referenceCode           String                    @unique
   artistName              String
   legalName               String                    @default("")
   email                   String
   country                 String
   phone                   String                    @default("")
-  socialLinks             String                    @db.Text @default("")
+  socialLinks             String                    @default("")
   songTitle               String
   releaseType             ReleaseType               @default(SINGLE)
   genre                   String
   language                String
   preferredReleaseDate    DateTime?
-  songwriterInfo          String                    @db.Text
-  producerInfo            String                    @db.Text
-  copyrightOwnership      String                    @db.Text
+  songwriterInfo          String
+  producerInfo            String
+  copyrightOwnership      String
   previouslyReleased      Boolean                   @default(false)
-  existingStreamingLinks  String                    @db.Text @default("")
+  existingStreamingLinks  String                    @default("")
   audioStorageKey         String
   audioFileName           String
   audioFileSize           Int
@@ -242,47 +243,46 @@ model MusicSubmission {
   history                 SubmissionStatusHistory[]
 
   @@index([status, createdAt])
-  @@index([email])
 }
 
 model SubmissionNote {
-  id           String          @id @default(cuid())
-  submissionId String
+  id           String          @id @default(auto()) @map("_id") @db.ObjectId
+  submissionId String          @db.ObjectId
   submission   MusicSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
-  authorId     String?
+  authorId     String?         @db.ObjectId
   author       AdminUser?      @relation(fields: [authorId], references: [id], onDelete: SetNull)
   authorName   String
-  content      String          @db.Text
+  content      String
   createdAt    DateTime        @default(now())
 
   @@index([submissionId, createdAt])
 }
 
 model SubmissionStatusHistory {
-  id            String            @id @default(cuid())
-  submissionId  String
+  id            String            @id @default(auto()) @map("_id") @db.ObjectId
+  submissionId  String            @db.ObjectId
   submission    MusicSubmission   @relation(fields: [submissionId], references: [id], onDelete: Cascade)
   fromStatus    SubmissionStatus?
   toStatus      SubmissionStatus
-  changedById   String?
+  changedById   String?           @db.ObjectId
   changedBy     AdminUser?        @relation(fields: [changedById], references: [id], onDelete: SetNull)
   changedByName String
-  comment       String            @db.Text @default("")
+  comment       String            @default("")
   createdAt     DateTime          @default(now())
 
   @@index([submissionId, createdAt])
 }
 
 model ContactMessage {
-  id            String   @id @default(cuid())
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
   name          String
   email         String
   subject       String
   category      String   @default("General")
-  message       String   @db.Text
+  message       String
   isRead        Boolean  @default(false)
   isArchived    Boolean  @default(false)
-  internalNotes String   @db.Text @default("")
+  internalNotes String   @default("")
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 

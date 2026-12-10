@@ -2,7 +2,7 @@
 
 Production website, public music catalog, private music submission portal, and full Admin CMS for **AF Creative Studio** (`https://www.afcreative.my.id/`).
 
-Built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS v4**, **PostgreSQL**, **Prisma ORM**, and **Cloudinary** (with private signed access for submitted audio masters and documents).
+Built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS v4**, **MongoDB Atlas**, **Prisma ORM**, and **Cloudinary** (with private signed access for submitted audio masters and documents).
 
 ---
 
@@ -18,8 +18,8 @@ Built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS v4**, **Post
 - **SEO**: Dynamic page metadata, `sitemap.xml`, `robots.txt`, canonical URLs, and dynamic favicon/Open Graph asset support.
 
 ### Admin Dashboard (`/admin`)
-- **Authentication & RBAC (`/admin/login`, `/admin/setup`)**: `scrypt` password hashing with `timingSafeEqual`, HTTP-only HMAC-signed cookies backed by PostgreSQL `AdminSession` records, CSRF origin checks, rate limiting, and `SUPER_ADMIN` / `ADMIN` / `EDITOR` roles. Public registration is disabled.
-- **Dashboard (`/admin`)**: Real-time PostgreSQL metrics and recent submissions queue.
+- **Authentication & RBAC (`/admin/login`, `/admin/setup`)**: `scrypt` password hashing with `timingSafeEqual`, HTTP-only HMAC-signed cookies backed by MongoDB `AdminSession` records, CSRF origin checks, rate limiting, and `SUPER_ADMIN` / `ADMIN` / `EDITOR` roles. Public registration is disabled.
+- **Dashboard (`/admin`)**: Real-time MongoDB metrics and recent submissions queue.
 - **Website Settings (`/admin/settings`)**: Update brand details, upload/replace Primary Logo, Dark Logo, Light Logo, Favicon, and Open Graph image, customize theme hex colors, contact details, social channels, and footer links.
 - **Homepage Editor (`/admin/homepage`)** & **Pages Editor (`/admin/pages`)**: Edit headings, copy, images, CTAs, and section visibility across all public pages.
 - **Music Releases (`/admin/releases`)** & **Artists (`/admin/artists`)**: Full CRUD with publish/unpublish and feature toggles, collaborators, tracklists, and artwork uploads.
@@ -34,7 +34,7 @@ Copy `.env.example` to `.env` for local development or configure all required ke
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `DATABASE_URL` | **Yes** | PostgreSQL connection string (Neon, Supabase, Vercel Postgres, Railway, etc.) |
+| `DATABASE_URL` | **Yes** | MongoDB Atlas connection URI including database name (`/af_creative_studio`) |
 | `AUTH_SECRET` | **Yes** | Random 64-character hex string for signing session cookies |
 | `NEXT_PUBLIC_SITE_URL` | **Yes** | Production URL (`https://www.afcreative.my.id`) |
 | `CLOUDINARY_CLOUD_NAME` | **Yes (Prod)** | Cloudinary cloud name for public CMS images and private submission storage |
@@ -59,7 +59,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 npm install
 cp .env.example .env
 # Set DATABASE_URL and AUTH_SECRET in .env
-npx prisma migrate deploy
+npx prisma db push
 npm run db:seed
 npm run dev
 ```
@@ -68,15 +68,15 @@ Note: In local development (`NODE_ENV !== "production"`), if Cloudinary environm
 
 ---
 
-## Vercel & PostgreSQL Deployment Guide
+## Vercel & MongoDB Atlas Deployment Guide
 
-1. **Provision PostgreSQL**: Create a managed PostgreSQL database (e.g. Neon, Supabase, or Vercel Postgres) and copy the connection string as `DATABASE_URL`.
+1. **Provision MongoDB Atlas**: Create a MongoDB Atlas cluster, create a database user, allow Vercel network access (`0.0.0.0/0` in Atlas Network Access for serverless functions), and copy the connection URI with database path (e.g. `mongodb+srv://USER:PASS@CLUSTER.mongodb.net/af_creative_studio?retryWrites=true&w=majority`) as `DATABASE_URL`.
 2. **Configure Cloudinary**: Create a Cloudinary account and add `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`.
    - In Cloudinary Security Settings, ensure **Private** and **Authenticated** delivery types remain restricted (unsigned delivery disabled) so submitted audio masters stay private.
 3. **Import into Vercel**:
    - Connect the GitHub repository in Vercel.
    - Add all required environment variables from `.env.example` under **Settings → Environment Variables**.
-   - Build command: `npx prisma migrate deploy && npm run build` (or run `npx prisma migrate deploy` once against your production database before deploying).
+   - Build command: `npx prisma db push && npm run build` (or run `npx prisma db push` once against your production Atlas cluster before deploying).
 4. **Seed Default CMS Content** (optional — `/admin/setup` also initializes default settings and pages automatically):
    ```bash
    DATABASE_URL="your-prod-db-url" npm run db:seed

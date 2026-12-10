@@ -6,7 +6,7 @@ import {
   isLocalDevFallbackAllowed,
   readLocalDevFile,
 } from "@/lib/storage";
-import { ensureDbConfigured } from "@/lib/api-helpers";
+import { ensureDbConfigured, isValidObjectId } from "@/lib/api-helpers";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +25,9 @@ export async function GET(
   if (dbErr) return dbErr;
 
   const { id, kind } = await context.params;
+  if (!isValidObjectId(id)) {
+    return NextResponse.json({ error: "Submission not found" }, { status: 404 });
+  }
   if (!["audio", "artwork", "document"].includes(kind)) {
     return NextResponse.json({ error: "Invalid file kind" }, { status: 400 });
   }

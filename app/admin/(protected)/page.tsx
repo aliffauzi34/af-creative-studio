@@ -177,7 +177,7 @@ export default async function AdminDashboardPage() {
             </h2>
             <dl className="mt-4 space-y-3 text-xs">
               <div className="flex items-center justify-between border-b border-border pb-2.5">
-                <dt className="text-secondary">PostgreSQL Database</dt>
+                <dt className="text-secondary">MongoDB Database</dt>
                 <dd className="timecode font-medium text-emerald-700">
                   CONNECTED
                 </dd>

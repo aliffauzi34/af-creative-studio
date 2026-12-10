@@ -5,6 +5,7 @@ import { updateAdminUserSchema } from "@/lib/validation";
 import {
   ensureDbConfigured,
   formatZodError,
+  isValidObjectId,
   parseJsonBody,
 } from "@/lib/api-helpers";
 
@@ -22,6 +23,9 @@ export async function PATCH(
   if (auth.error) return auth.error;
 
   const { id } = await context.params;
+  if (!isValidObjectId(id)) {
+    return NextResponse.json({ error: "Admin user not found" }, { status: 404 });
+  }
   const body = await parseJsonBody(req);
   const parsed = updateAdminUserSchema.safeParse(body);
   if (!parsed.success) {
@@ -92,6 +96,9 @@ export async function DELETE(
   if (auth.error) return auth.error;
 
   const { id } = await context.params;
+  if (!isValidObjectId(id)) {
+    return NextResponse.json({ error: "Admin user not found" }, { status: 404 });
+  }
   if (id === auth.admin.user.id) {
     return NextResponse.json(
       { error: "You cannot delete your own account" },

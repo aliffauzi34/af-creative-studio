@@ -8,6 +8,7 @@ import { slugify } from "@/lib/slug";
 import {
   ensureDbConfigured,
   formatZodError,
+  isValidObjectId,
   parseJsonBody,
 } from "@/lib/api-helpers";
 
@@ -78,10 +79,12 @@ export async function POST(req: Request) {
     );
   }
 
-  const artistExists = await prisma.artist.findUnique({
-    where: { id: parsed.data.artistId },
-    select: { id: true },
-  });
+  const artistExists = isValidObjectId(parsed.data.artistId)
+    ? await prisma.artist.findUnique({
+        where: { id: parsed.data.artistId },
+        select: { id: true },
+      })
+    : null;
   if (!artistExists) {
     return NextResponse.json(
       { error: "Selected primary artist does not exist" },

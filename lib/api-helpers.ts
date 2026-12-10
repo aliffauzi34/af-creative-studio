@@ -19,6 +19,10 @@ export function ensureDbConfigured(): NextResponse | null {
   return null;
 }
 
+export function isValidObjectId(id: string): boolean {
+  return /^[0-9a-fA-F]{24}$/.test(id);
+}
+
 export function formatZodError(error: ZodError): string {
   const first = error.issues[0];
   if (!first) return "Invalid request data";

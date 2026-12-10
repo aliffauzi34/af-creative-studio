@@ -212,7 +212,7 @@ export async function POST(req: Request) {
     }
     console.error("Admin setup error:", err);
     return NextResponse.json(
-      { error: "Failed to initialize admin account. Ensure database migrations have been applied." },
+      { error: "Failed to initialize admin account. Ensure the MongoDB schema has been pushed." },
       { status: 500 }
     );
   }

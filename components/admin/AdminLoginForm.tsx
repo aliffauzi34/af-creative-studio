@@ -77,7 +77,7 @@ export default function AdminLoginForm({
             <strong>Database not configured.</strong> Set{" "}
             <code className="font-mono">DATABASE_URL</code> and{" "}
             <code className="font-mono">AUTH_SECRET</code> in your environment
-            and run Prisma migrations before signing in.
+            and sync the MongoDB schema before signing in.
           </div>
         )}
 

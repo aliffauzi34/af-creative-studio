@@ -10,7 +10,7 @@ export async function GET() {
   let dbConnected = false;
   if (isDatabaseConfigured()) {
     try {
-      await prisma.$queryRaw`SELECT 1`;
+      await prisma.$runCommandRaw({ ping: 1 });
       dbConnected = true;
     } catch {
       dbConnected = false;
@@ -19,6 +19,7 @@ export async function GET() {
 
   return NextResponse.json({
     ok: dbConnected,
+    databaseProvider: "mongodb",
     databaseConfigured: isDatabaseConfigured(),
     databaseConnected: dbConnected,
     cloudStorageConfigured: isCloudStorageConfigured(),

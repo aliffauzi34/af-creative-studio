@@ -5,6 +5,7 @@ import { submissionUpdateSchema } from "@/lib/validation";
 import {
   ensureDbConfigured,
   formatZodError,
+  isValidObjectId,
   parseJsonBody,
 } from "@/lib/api-helpers";
 
@@ -21,6 +22,9 @@ export async function GET(
   if (dbErr) return dbErr;
 
   const { id } = await context.params;
+  if (!isValidObjectId(id)) {
+    return NextResponse.json({ error: "Submission not found" }, { status: 404 });
+  }
   const submission = await prisma.musicSubmission.findUnique({
     where: { id },
     include: {
@@ -50,6 +54,9 @@ export async function PATCH(
   if (auth.error) return auth.error;
 
   const { id } = await context.params;
+  if (!isValidObjectId(id)) {
+    return NextResponse.json({ error: "Submission not found" }, { status: 404 });
+  }
   const body = await parseJsonBody(req);
   const parsed = submissionUpdateSchema.safeParse(body);
   if (!parsed.success) {

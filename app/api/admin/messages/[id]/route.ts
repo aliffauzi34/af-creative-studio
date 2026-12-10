@@ -5,6 +5,7 @@ import { assertSameOrigin, requireAdminApi } from "@/lib/auth";
 import {
   ensureDbConfigured,
   formatZodError,
+  isValidObjectId,
   parseJsonBody,
 } from "@/lib/api-helpers";
 
@@ -28,6 +29,9 @@ export async function PATCH(
   if (auth.error) return auth.error;
 
   const { id } = await context.params;
+  if (!isValidObjectId(id)) {
+    return NextResponse.json({ error: "Message not found" }, { status: 404 });
+  }
   const body = await parseJsonBody(req);
   const parsed = patchMessageSchema.safeParse(body);
   if (!parsed.success) {
@@ -62,6 +66,9 @@ export async function DELETE(
   if (auth.error) return auth.error;
 
   const { id } = await context.params;
+  if (!isValidObjectId(id)) {
+    return NextResponse.json({ error: "Message not found" }, { status: 404 });
+  }
   try {
     await prisma.contactMessage.delete({ where: { id } });
     return NextResponse.json({ ok: true });

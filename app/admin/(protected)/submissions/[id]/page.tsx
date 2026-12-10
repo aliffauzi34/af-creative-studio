@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import SubmissionDetailClient from "@/components/admin/SubmissionDetailClient";
+import { isValidObjectId } from "@/lib/api-helpers";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +11,9 @@ export default async function AdminSubmissionDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  if (!isValidObjectId(id)) {
+    notFound();
+  }
   const sub = await prisma.musicSubmission.findUnique({
     where: { id },
     include: {
